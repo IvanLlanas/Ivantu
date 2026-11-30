@@ -8,21 +8,24 @@
 
 _ilas_name='Ivan Llanas Aliases System'
 _ilas_version='2.13'
-_ilas_build=177
+_ilas_build=178
 
 # Environment vars -----------------------------------------------------
 # export LC_ALL="C" # Breaks unicode characters with real ls but it's ok
                     # with eza! Does not let the prompt type accents!!!
 
+# Allows the ** wildcard to match files and directories recursively through multiple directory levels.
 shopt -s globstar
+# Allows changing directories simply by typing a directory name, without explicitly using cd.
 shopt -s autocd
+# Enables automatic correction of minor spelling mistakes in directory names when using the cd command.
 shopt -s cdspell
 
 # Required to find global scripts and theme resources.
 export IVANTU_DIR="$HOME/Projects/Ivantu"
 export IVANTU_SCRIPTS_DIR="$IVANTU_DIR/scripts"
 
-# conio.sh should ne available in IVANTU_SCRIPTS_DIR, but this directory may not
+# conio.sh should be available in IVANTU_SCRIPTS_DIR, but this directory may not
 # exist so conio.sh is included here:
 # [conio.sh]------------8<------------8<------------8<------------8<------------8<------------8<------------8<------------
 # --------------------------------------------------------------------------------
@@ -687,7 +690,7 @@ function _mk ()
 # cat ---------------------------------------------------------
 if command -v batcat &>/dev/null ; then
    alias bat=batcat
-      bat_description="cat replaced by bat."
+      bat_description="cat enhancement."
       bat_category="$_CATEGORY_SHELL"
 else
    ___print_disabled "<1>batcat<0> not found."
@@ -921,7 +924,7 @@ else
    ___print_disabled "<1>WoWSSS<0> not found."
 fi
 
-if test -f "/bin/xclip-cutfile"; then
+if command -v xclip-cutfile &>/dev/null ; then
    if test -f "$HOME/.config/ivan/git-token.txt"; then
       alias cgtk="xclip -sel clip $HOME/.config/ivan/git-token.txt && echo Token copied to the clipboard."
          cgtk_description="Copies the github security token to the clipboard."
@@ -971,7 +974,6 @@ alias powerofff="sudo systemctl poweroff -i"
 alias poweroffi="___poweroffi"
    poweroffi_description="Try to poweroff every 2 seconds."
    poweroffi_category="$_CATEGORY_SYSTEM"
-
 function ___poweroffi ()
 {
    while true ; do

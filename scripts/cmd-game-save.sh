@@ -18,10 +18,14 @@ case $game in
      "v"|"V") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Valheim"
               ;;
 
+   "d2"|"D2") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Diablo II Resurrected"
+              ;;
+
           "") ___cmd_usage "gsave gameid [\"comment\"]"
               ___print_info "<1>ck<0> - Core Keeper"
               ___print_info "<1>gd<0> - Grim Dawn"
               ___print_info " <1>v<0> - Valheim"
+              ___print_info " <1>d<0> - Diablo II Resurrected"
               exit
               ;;
 

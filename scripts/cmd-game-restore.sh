@@ -1,8 +1,8 @@
 #!/bin/bash
 source $IVANTU_SCRIPTS_DIR/conio.sh
 
-#  local bkpath="$HOME/Dropbox/Apps/Games/00-savegames/Active/Core Keeper/savegames"
-#  local svpath="$HOME/snap/steam/common/.local/share/Steam/steamapps/compatdata/1621690/pfx/drive_c/users/steamuser/AppData/LocalLow/Pugstorm/Core
+# if "fzf" is installed, the used will be able to choose which backup is going to be restored,
+# otherwise, the newest file will be automatically selected.
 
 game="$1"
 
@@ -18,8 +18,8 @@ case $game in
 
    "ck"|"CK") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Core Keeper/savegames"
               savegame_path="$HOME/snap/steam/common/.local/share/Steam/steamapps/compatdata/1621690/pfx/drive_c/users/steamuser/AppData/LocalLow/Pugstorm/Core Keeper/Steam/12240012"
-              ___print_error "Ensure game directory: <1>$game<0>."
-              #exit 1
+              ___print_error_bg "This game directory must be ensured: <1>$game<0> - <1>Core Keeper<0>."
+              exit 1
               ;;
    "gd"|"GD") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Grim Dawn/savegames"
               # savegame_path_remote="/mnt/vol-4tb/Games/Heroic/Prefixes/shared/drive_c/users/Public/Documents/Steam/RUNE/219990/remote"
@@ -28,11 +28,15 @@ case $game in
      "v"|"V") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Valheim/savegames"
               savegame_path="$HOME/snap/steam/common/.config/unity3d/IronGate"
               ;;
+   "d2"|"D2") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Diablo II Resurrected/savegames"
+              savegame_path="/mnt/vol-4tb/Games/Heroic/Prefixes/shared/drive_c/users/steamuser/Saved Games/" #Diablo II Resurrected"
+              ;;
 
           "") ___cmd_usage "grestore gameid"
               ___print_info "<1>ck<0> - Core Keeper"
               ___print_info "<1>gd<0> - Grim Dawn"
               ___print_info " <1>v<0> - Valheim"
+              ___print_info "<1>d2<0> - Diablo II Resurrected"
               exit
               ;;
 
@@ -75,7 +79,7 @@ answer=""
       echo
       ___print_info_bg "Selected file: <3>$file<0>"
       echo
-      echo -ne " Restore this file (y/$_ansi_lwhite""N$_ansi_off)? "
+      echo -ne " Restore this file to \"$_ansi_lwhite$savegame_path$_ansi_off\" (y/$_ansi_lwhite""N$_ansi_off)? "
       read answer
       case $answer in
 

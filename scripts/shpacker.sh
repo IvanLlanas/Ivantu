@@ -1,6 +1,6 @@
 #!/bin/bash
 # ----------------------------------------------------------------------
-# SHPacker 1.3 - Ivan llanas - 2026/08/29
+# SHPacker 1.4 - Ivan llanas - 2026/11/29
 # ----------------------------------------------------------------------
 source $IVANTU_SCRIPTS_DIR/conio.sh
 
@@ -134,7 +134,7 @@ function go ()
    local time0=$(get_current_time)
    ___print_info_bg "Compressing \"<1>$pack_name<0>\" - $archive_date..."
    ___print_info "> $packer $packer_command $packer_options $archive_file_type $rpar $vpar \"$archive_fullfilename\" $source_files $file_exceptions"
-   $packer $packer_command $packer_options $archive_file_type $rpar $vpar "$archive_fullfilename" $source_files $file_exceptions
+   $packer $packer_command $packer_options $archive_file_type $rpar $vpar "$archive_fullfilename" "$source_files" $file_exceptions
 
    # Moving
    if $move ; then
