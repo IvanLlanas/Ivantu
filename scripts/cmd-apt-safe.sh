@@ -1,5 +1,24 @@
 #!/bin/bash
 
+function show_help ()
+{
+   local script=${0##*/}
+
+   cat << EOF
+$script = "sudo apt -s"
+Usage: $script [OPTIONS] STRING [STRING ...]
+EOF
+   apt
+   return 0
+}
+
+
+if [[ $# -le 0 ]]; then
+   show_help
+   exit 0
+fi
+
+
 CRITICAL='^(ubuntu-desktop.*|ubuntu-session.*|gdm3|gnome-.*|mutter.*|xwayland)$'
 
 # Obtener la simulación de APT

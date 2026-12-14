@@ -1,7 +1,6 @@
 #!/bin/bash
 
 # Functions --------------------------------------------------------------------
-# function CR ()
 # function log (verbose_level, text)
 # function copy_file (privilege, filename_src, filename_dst)
 # function copy_dir (privilege, filename_src, filename_dst)
@@ -17,15 +16,6 @@
 # function select_available_filename (check_dirs, dir, sufix)
 # function detect_monitors_data ()
 # ------------------------------------------------------------------------------
-
-# ------------------------------------------------------------------------------
-# function CR ()
-# Prints a carriage return.
-# ------------------------------------------------------------------------------
-function CR ()
-{
-   echo
-}
 
 # ------------------------------------------------------------------------------
 # function log (verbose_level, text)
@@ -115,7 +105,7 @@ function print_title ()
    text=" [ $text ]"
 
    ___print_fw "$text" " " "$_title_bg" "$_title_c1" "$_title_c2" "$_title_c3" "$_title_c4"
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -124,8 +114,8 @@ function print_title ()
 # ------------------------------------------------------------------------------
 function quit ()
 {
-   ___print_error_bg "$1"
-   CR
+   ___print_error_bg " $1 "
+   ___cr
    exit
 }
 
@@ -136,7 +126,8 @@ function quit ()
 function not_found_message ()
 {
    local filename=$1
-   ___print_error_bg "Resource <1>$filename<0> not found!"
+   ___print_error_bg " Resource <1>$filename<0> not found! "
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -246,15 +237,15 @@ function check_and_install_optional_package ()
    fi
 
    if [ $installed = 0 ]; then
-      ___print_warning "<1>$package<0> is not installed."
+      ___print_warning "<1>$package<0> is not installed.\n"
 
       confirm $default "Install <1>$package<0> package"
 
       if [ $var_confirmed -gt 0 ]; then
-         ___print_info "Installing <1>$package<0>..."
+         ___print_info "Installing <1>$package<0>...\n"
          sudo apt install -y $package | sed 's/^/  apt\*: /'
          var_installed=2
-         CR
+         ___cr
       else
          var_installed=0
       fi
@@ -291,12 +282,12 @@ function choose_theme ()
          let "id=i+1"
          name=${THEME_NAMES[$i]}
          color=${THEME_COLORS[$i]}
-         ___print_text "   $_o_option$id - $color$name"$_CR
+         ___print "   $_o_option$id - $color$name\n"
       done
 
-      CR
+      ___cr
       if [ $var_cfg_theme -gt 0 ]; then
-         ___print_info "Select a default theme: <1>$var_cfg_theme<0>"
+         ___print_info "Select a default theme: <1>$var_cfg_theme<0>\n"
          var_answer=$var_cfg_theme
       else
          read_answer "Select a default theme:"
@@ -310,8 +301,8 @@ function choose_theme ()
       else
          quit "Invalid option"
       fi
-      ___print_info "$theme_color$theme_name<0> theme selected."
-      CR
+      ___print_info "$theme_color$theme_name<0> theme selected.\n"
+      ___cr
    fi
 }
 
@@ -372,18 +363,18 @@ function select_available_filename ()
 
    # Print the menu.
    if [ $default_is_enabled -gt 0 ]; then
-      ___print_text "   $_o_default"0"$_ansi_off - $theme_color$theme_name"$_ansi_off
-      CR
+      ___print "   $_o_default"0"$_ansi_off - $theme_color$theme_name"$_ansi_off
+      ___cr
       answers="/$_o_default"0$_ansi_off$answers
    fi
    answers="$_o_skip"N"<0>"o$answers
 
-   ___print_text "$menu"
+   ___print "$menu"
 
    # $answers contains all real available answers
-   CR
+   ___cr
    if [ $var_cfg_theme -gt 0 ]; then
-      ___print_info "Select an option [$answers]: <1>$var_cfg_theme<0>"
+      ___print_info "Select an option [$answers]: <1>$var_cfg_theme<0>\n"
       var_answer=$var_cfg_theme
    else
       read_answer "Select an option [$answers]:"
@@ -392,15 +383,16 @@ function select_available_filename ()
    var_selected_filename=
 
    if [[ $var_answer = "N" ]]; then
-      ___print_info $skipping_
+      ___print_info $skipping_"\n"
       return
    elif [ -z $var_answer ] || [ $var_answer = "0" ] ; then
       theme_index_current=$theme_index
-      ___print_info "Default selected."
+      ___print_info "Default selected.\n"
    elif [ $var_answer -ge 1 ] && [ $var_answer -le $THEME_COUNT ]; then
       let "theme_index_current=var_answer-1"
    else
-      ___print_error_bg "Invalid option. "$skipping_
+      ___print_error_bg " Invalid option. "$skipping_" "
+      ___cr
       return
    fi
 

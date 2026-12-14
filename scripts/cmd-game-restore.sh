@@ -18,7 +18,7 @@ case $game in
 
    "ck"|"CK") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Core Keeper/savegames"
               savegame_path="$HOME/snap/steam/common/.local/share/Steam/steamapps/compatdata/1621690/pfx/drive_c/users/steamuser/AppData/LocalLow/Pugstorm/Core Keeper/Steam/12240012"
-              ___print_error_bg "This game directory must be ensured: <1>$game<0> - <1>Core Keeper<0>."
+              ___print_error_bg "This game directory must be ensured: <1>$game<0> - <1>Core Keeper<0>.\n"
               exit 1
               ;;
    "gd"|"GD") backup_path="$HOME/Dropbox/Apps/Games/00-savegames/Active/Grim Dawn/savegames"
@@ -32,15 +32,19 @@ case $game in
               savegame_path="/mnt/vol-4tb/Games/Heroic/Prefixes/shared/drive_c/users/steamuser/Saved Games/" #Diablo II Resurrected"
               ;;
 
-          "") ___cmd_usage "grestore gameid"
-              ___print_info "<1>ck<0> - Core Keeper"
-              ___print_info "<1>gd<0> - Grim Dawn"
-              ___print_info " <1>v<0> - Valheim"
-              ___print_info "<1>d2<0> - Diablo II Resurrected"
+          "") ___command_usage "grestore" "gameid" "Select and restore a previously saved game."
+              ___print $_ansi_underline"gameid's"$_ansi_underline_off":\n"
+cat << EOF
+   ck - Core Keeper
+   d2 - Diablo II Resurrected
+   gd - Grim Dawn
+   v  - Valheim
+
+EOF
               exit
               ;;
 
-           *) ___print_error "Unknown game <1>$game<0>."
+           *) ___print_error "Unknown game <1>$game<0>.\n"
               exit 1
               ;;
 esac
@@ -68,7 +72,7 @@ answer=""
    else
 
       # ls method -----------------------
-      ___print_info_bg "Backups: <3>$backup_path<0>"
+      ___print_info_bg " Backups: <3>$backup_path<0> \n"
       ls -l "$backup_path"
       file=$(ls -Art "$backup_path" | tail -n 1)
 
@@ -76,10 +80,9 @@ answer=""
 
    if [ "$file" != "" ]; then
 
-      echo
-      ___print_info_bg "Selected file: <3>$file<0>"
-      echo
-      echo -ne " Restore this file to \"$_ansi_lwhite$savegame_path$_ansi_off\" (y/$_ansi_lwhite""N$_ansi_off)? "
+      ___print_info_bg " Selected file: <3>$file<0> "
+      ___cr
+      ___print "Restore this file to \"$_ansi_lwhite$savegame_path$_ansi_off\" (y/$_ansi_lwhite""N$_ansi_off)? "
       read answer
       case $answer in
 
@@ -90,7 +93,7 @@ answer=""
                   ;;
 
                   *) file=""
-                     ___print_warning "Cancelled"
+                     ___print_warning "Cancelled.\n"
                   ;;
       esac
    fi

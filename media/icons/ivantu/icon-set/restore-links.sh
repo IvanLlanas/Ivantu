@@ -9,13 +9,14 @@ function create_link ()
    local file2=$3
 
    if [ ! -d "$folder1" ]; then
-      ___print_error_bg "Secondary directory not found: <1>$folder1<0>."
+      ___print_error_bg " Secondary directory not found: <1>$folder1<0>. "
+      ___cr
       exit
    fi
 
    cd "$folder1"
    if [ -f "$file2" ]; then
-      ___print_warning "Deleting <1>$file2<0>..."
+      ___print_warning "Deleting <1>$file2<0>...\n"
       rm "$file2"
    fi
    ln -s "$file1" "$file2"
@@ -201,10 +202,12 @@ function create_links_to ()
 {
    local folder0=$1
    if [ ! -d "$folder0" ]; then
-      ___print_error_bg "Primary directory not found: <1>$folder0<0>."
+      ___print_error_bg " Primary directory not found: <1>$folder0<0>. "
+      ___cr
       exit
    fi
-   ___print_info_bg "Entering <1>$folder0<0>..."
+   ___print_info_bg " Entering <1>$folder0<0>... "
+   ___cr
    cd $folder0
    create_links
    cd ..

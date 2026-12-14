@@ -28,9 +28,9 @@ function install_ivantu_icons ()
    if [ $var_confirmed -gt 0 ]; then
       _install_ivantu_iconset
    else
-      ___print_info $skipping_
+      ___print_info $skipping_"\n"
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -57,7 +57,7 @@ function update_folder_icons ()
    if [ $var_confirmed -gt 0 ]; then
       _assign_ivantu_icons
    else
-      ___print_info $skipping_
+      ___print_info $skipping_"\n"
    fi
 }
 
@@ -195,11 +195,11 @@ function set_icon ()
    fi
 
    if [ -d "$folder" ]; then
-      ___print_info "Customizing $folder..."
+      ___print_info "Customizing $folder...\n"
    #  gio set [-t string] $HOME/Documents/C metadata::custom-icon file://$HOME/Pictures/App_Logos/C.png
    #  gio set -t unset {directory} metadata::custom-icon
       gio set "$folder" metadata::custom-icon "file://$icon" | sed 's/^/  gio: /'
    else
-      ___print_warning "Destination <1>$folder<0> not found."
+      ___print_warning "Destination <1>$folder<0> not found.\n"
    fi
 }

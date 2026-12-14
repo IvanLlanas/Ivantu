@@ -26,14 +26,14 @@ function update_desktop_file_icon_if_exists ()
       log 2 "Checking <1>$file<0>..."
       if [ -f "$file" ]; then
          found=1
-         ___print_info "Updating <1>$file<0>..."
+         ___print_info "Updating <1>$file<0>...\n"
          local icon2=${icon//\//\\\/}
          sudo sed -i 's/Icon\s\{0,\}=.*/Icon='$icon2/ $file
       fi
    done
 
    if [ $found -eq 0 ]; then
-      ___print_info "File <1>$filename<0> not found. "$skipping_
+      ___print_info "File <1>$filename<0> not found. "$skipping_"\n"
    fi
 }
 
@@ -81,9 +81,9 @@ function update_desktop_files ()
       # update_desktop_file_icon_if_exists "org.atheme.audacious.desktop"     "ivantu/apps/audacious-2.png"
 
    else
-      ___print_info $skipping_
+      ___print_info $skipping_"\n"
    fi
-   CR
+   ___cr
 }
 
 
@@ -125,9 +125,9 @@ function create_desktop_files ()
 
       filename="$desktop_dir/$HOSTNAME.desktop"
       if [ -f $filename ]; then
-         ___print_info "File <1>$filename<0> already exists. "$skipping_
+         ___print_info "File <1>$filename<0> already exists. "$skipping_"\n"
       else
-         ___print_info "Creating <1>$filename<0>..."
+         ___print_info "Creating <1>$filename<0>...\n"
          # hostnamectl chassis:
          # • desktop: Standard desktop computers.
          # • laptop: Portable notebook computers.
@@ -154,7 +154,7 @@ function create_desktop_files ()
       fi
 
    else
-      ___print_info $skipping_
+      ___print_info $skipping_"\n"
    fi
-   CR
+   ___cr
 }

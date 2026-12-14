@@ -14,26 +14,25 @@ function go ()
    local cmd time1 time2
 
    if [ $# -lt 1 ]; then
-      # ___cmd_descr "timetask" "$timetask_description"
-      ___cmd_descr "timetask" "time a task"
-      ___cmd_usage "Usage: <1>timetask command<0>"
-
+      ___command_usage "timetask" "command" "Get a task elapsed time."
       exit 1
    fi
 
    cmd="$@"
 
-   ___print_info_bg "Starting..."
-   ___print_info "<2>$<0> <1>$cmd<0>"
+   ___print_info_bg " Starting... "
+   ___cr
+   ___print_info "<2>$<0> <1>$cmd<0>\n"
 
    time1=$(___get_current_time)
    $@
    time2=$(___get_current_time)
 
-   ___print_info_bg "Done."
-   echo
-   ___print_info "Elapsed time: <1>"$(time_to_string $(($time2-$time1)))"<0>"
-   echo
+   ___print_info_bg " Done. "
+   ___cr
+   ___cr
+   ___print_info "Elapsed time: <1>"$(time_to_string $(($time2-$time1)))"<0>\n"
+   ___cr
 }
 
 go $@

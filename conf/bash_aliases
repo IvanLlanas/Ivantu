@@ -7,8 +7,8 @@
 # ----------------------------------------------------------------------
 
 _ilas_name='Ivan Llanas Aliases System'
-_ilas_version='2.13'
-_ilas_build=178
+_ilas_version='2.14'
+_ilas_build=180
 
 # Environment vars -----------------------------------------------------
 # export LC_ALL="C" # Breaks unicode characters with real ls but it's ok
@@ -30,33 +30,42 @@ export IVANTU_SCRIPTS_DIR="$IVANTU_DIR/scripts"
 # [conio.sh]------------8<------------8<------------8<------------8<------------8<------------8<------------8<------------
 # --------------------------------------------------------------------------------
 # conio.sh - Console Input/Output routines
+# Version 2.0 (2026/12/13)
 # --------------------------------------------------------------------------------
 # function ___trim (text)
 # function ___get_current_time ()
 # function ___datetime_to_string (date, [format])
 
-# function ___print_text (text)
-# function ___print_info (command, [text])
-# function ___print_info_bg (command, [text])
-# function ___print_warning (command, [text])
-# function ___print_warning_bg (command, [text])
-# function ___print_error (command, [text])
-# function ___print_error_bg (command, [text])
-# function ___print_disabled (command, [text])
-# function ___print_disabled_bg (command, [text])
+# function ___cr ()
+# function ___print (text)
+# function ___print_info (text)
+# function ___print_info_bg (text)
+# function ___print_warning (text)
+# function ___print_warning_bg (text)
+# function ___print_error (text)
+# function ___print_error_bg (text)
+# function ___print_disabled (text)
+# function ___print_disabled_bg (text)
 # function ___print_url (url, [text], [color])
 # function ___print_centered_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
 # function ___print_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
-# function ___cmd_descr ()
-# function ___cmd_usage ()
+
+# function ___command_usage (command, usage, [description])
 
 # --------------------------------------------------------------------------------
 #pragma once
+
+_indent1="   "
+_indent2="$_indent1$_indent1"
+_indent3="$_indent1$_indent2"
+_indent4="$_indent1$_indent3"
 
 # ANSI colors ----------------------------------------------------------
 
 _ansi_off=$'\e[0m'
 _ansi_bold=$'\e[1m'
+_ansi_underline=$'\e[4m'
+_ansi_underline_off=$'\e[24m'
 
 _ansi_default=$'\e[39m'
 _ansi_bg_default=$'\e[49m'
@@ -109,13 +118,6 @@ _quote1='<'
 _quote2='>'
 _quotel1='['
 _quotel2=']'
-
-# ___print_text colors -------------------------------------------------
-_text_c0=$_ansi_lwhite
-_text_c1=$_ansi_lyellow
-_text_c2=$_ansi_lcyan
-_text_c3=$_ansi_lgreen
-_text_bg=$_ansi_bg_default
 
 # ___print_info colors -------------------------------------------------
 _info_c0=$_ansi_lwhite
@@ -173,7 +175,7 @@ _disabledbg_c2=$_ansi_lcyan
 _disabledbg_c3=$_ansi_lgreen
 _disabledbg_bg=$_ansi_bg_green
 
-# ___print_info_bg colors ----------------------------------------------
+# Date and time formats ------------------------------------------------
 _date_format_filename='%Y-%m-%d'
 _datetime_format_filename=$_date_format_filename'__%H-%M-%S'
 _date_format_screen='%Y/%m/%d'
@@ -239,197 +241,118 @@ function ___datetime_to_string ()
 #  echo $(date -d@$dt '+%Y/%m/%d %H:%M:%S')
 }
 
-# function ___print_text (text)
-# Prints a text to standard output. No CR or leading/trailing space.
-function ___print_text ()
+# function ___cr ()
+function ___cr ()
 {
-   local text="$1"
-
-   text=${text//$_em3/$_text_c3}
-   text=${text//$_em2/$_text_c2}
-   text=${text//$_em1/$_text_c1}
-   text=${text//$_em0/$_text_c0}
-   printf '%s' "$_text_c0$_text_bg$text$_ansi_off"
+   printf '\n'
 }
 
-# function ___print_info (command, [text])
-# function ___print_info_bg (command, [text])
+
+# function ___print (text)
+function ___print ()
+{
+   local text="$1"
+   printf '%b' "$text"
+}
+
+# function ___print_info (text)
+# function ___print_info_bg (text)
 # Prints an information message.
 function ___print_info ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_info_c3}
-   command=${command//$_em2/$_info_c2}
-   command=${command//$_em1/$_info_c1}
-   command=${command//$_em0/$_info_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_info_c0$_info_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_info_c3}
-      text=${text//$_em2/$_info_c2}
-      text=${text//$_em1/$_info_c1}
-      text=${text//$_em0/$_info_c0}
-      printf '%s\n' "$_info_c1$_info_bg $command$_info_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_info_c3}
+   text=${text//$_em2/$_info_c2}
+   text=${text//$_em1/$_info_c1}
+   text=${text//$_em0/$_info_c0}
+   printf '%b' "$_info_c0$_info_bg$text$_ansi_off"
 }
 
 function ___print_info_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_infobg_c3}
-   command=${command//$_em2/$_infobg_c2}
-   command=${command//$_em1/$_infobg_c1}
-   command=${command//$_em0/$_infobg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_ansi_bold$_infobg_c0$_infobg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_infobg_c3}
-      text=${text//$_em2/$_infobg_c2}
-      text=${text//$_em1/$_infobg_c1}
-      text=${text//$_em0/$_infobg_c0}
-      printf '%s\n' "$_ansi_bold$_infobg_c1$_infobg_bg $command$_infobg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_infobg_c3}
+   text=${text//$_em2/$_infobg_c2}
+   text=${text//$_em1/$_infobg_c1}
+   text=${text//$_em0/$_infobg_c0}
+   printf '%b' "$_ansi_bold$_infobg_c0$_infobg_bg$text$_ansi_off"
 }
 
-# function ___print_warning (command, [text])
-# function ___print_warning_bg (command, [text])
+# function ___print_warning (text)
+# function ___print_warning_bg (text)
 # Prints a warning message.
 function ___print_warning ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_warning_c3}
-   command=${command//$_em2/$_warning_c2}
-   command=${command//$_em1/$_warning_c1}
-   command=${command//$_em0/$_warning_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_warning_c0$_warning_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_warning_c3}
-      text=${text//$_em2/$_warning_c2}
-      text=${text//$_em1/$_warning_c1}
-      text=${text//$_em0/$_warning_c0}
-      printf '%s\n' "$_warning_c1$_warning_bg $command$_warning_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_warning_c3}
+   text=${text//$_em2/$_warning_c2}
+   text=${text//$_em1/$_warning_c1}
+   text=${text//$_em0/$_warning_c0}
+   printf '%b' "$_warning_c0$_warning_bg$text$_ansi_off"
 }
 
 function ___print_warning_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_warningbg_c3}
-   command=${command//$_em2/$_warningbg_c2}
-   command=${command//$_em1/$_warningbg_c1}
-   command=${command//$_em0/$_warningbg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_warningbg_c0$_warningbg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_warningbg_c3}
-      text=${text//$_em2/$_warningbg_c2}
-      text=${text//$_em1/$_warningbg_c1}
-      text=${text//$_em0/$_warningbg_c0}
-      printf '%s\n' "$_warningbg_c1$_warningbg_bg $command$_warningbg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_warningbg_c3}
+   text=${text//$_em2/$_warningbg_c2}
+   text=${text//$_em1/$_warningbg_c1}
+   text=${text//$_em0/$_warningbg_c0}
+   printf '%b' "$_warningbg_c0$_warningbg_bg$text$_ansi_off"
 }
 
-# function ___print_error (command, [text])
-# function ___print_error_bg (command, [text])
+# function ___print_error (text)
+# function ___print_error_bg (text)
 # Prints an error message.
 function ___print_error ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_error_c3}
-   command=${command//$_em2/$_error_c2}
-   command=${command//$_em1/$_error_c1}
-   command=${command//$_em0/$_error_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_error_c0$_error_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_error_c3}
-      text=${text//$_em2/$_error_c2}
-      text=${text//$_em1/$_error_c1}
-      text=${text//$_em0/$_error_c0}
-      printf '%s\n' "$_error_c1$_error_bg $command$_error_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_error_c3}
+   text=${text//$_em2/$_error_c2}
+   text=${text//$_em1/$_error_c1}
+   text=${text//$_em0/$_error_c0}
+   printf '%b' "$_error_c0$_error_bg$text$_ansi_off"
 }
 
 function ___print_error_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_errorbg_c3}
-   command=${command//$_em2/$_errorbg_c2}
-   command=${command//$_em1/$_errorbg_c1}
-   command=${command//$_em0/$_errorbg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_errorbg_c0$_errorbg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_errorbg_c3}
-      text=${text//$_em2/$_errorbg_c2}
-      text=${text//$_em1/$_errorbg_c1}
-      text=${text//$_em0/$_errorbg_c0}
-      printf '%s\n' "$_errorbg_c1$_errorbg_bg $command$_errorbg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_errorbg_c3}
+   text=${text//$_em2/$_errorbg_c2}
+   text=${text//$_em1/$_errorbg_c1}
+   text=${text//$_em0/$_errorbg_c0}
+   printf '%b' "$_errorbg_c0$_errorbg_bg$text$_ansi_off"
 }
 
-# function ___print_disabled (command, [text])
-# function ___print_disabled_bg (command, [text])
+# function ___print_disabled (text)
+# function ___print_disabled_bg (text)
 # Prints a disabled (or less important) message.
 function ___print_disabled ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_disabled_c3}
-   command=${command//$_em2/$_disabled_c2}
-   command=${command//$_em1/$_disabled_c1}
-   command=${command//$_em0/$_disabled_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_disabled_c0$_disabled_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_disabled_c3}
-      text=${text//$_em2/$_disabled_c2}
-      text=${text//$_em1/$_disabled_c1}
-      text=${text//$_em0/$_disabled_c0}
-      printf '%s\n' "$_disabled_c1$_disabled_bg $command$_disabled_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_disabled_c3}
+   text=${text//$_em2/$_disabled_c2}
+   text=${text//$_em1/$_disabled_c1}
+   text=${text//$_em0/$_disabled_c0}
+   printf '%b' "$_disabled_c0$_disabled_bg$text$_ansi_off"
 }
 
 function ___print_disabled_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_disabledbg_c3}
-   command=${command//$_em2/$_disabledbg_c2}
-   command=${command//$_em1/$_disabledbg_c1}
-   command=${command//$_em0/$_disabledbg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_disabledbg_c0$_disabledbg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_disabledbg_c3}
-      text=${text//$_em2/$_disabledbg_c2}
-      text=${text//$_em1/$_disabledbg_c1}
-      text=${text//$_em0/$_disabledbg_c0}
-      printf '%s\n' "$_disabledbg_c1$_disabledbg_bg $command$_disabledbg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_disabledbg_c3}
+   text=${text//$_em2/$_disabledbg_c2}
+   text=${text//$_em1/$_disabledbg_c1}
+   text=${text//$_em0/$_disabledbg_c0}
+   printf '%b' "$_disabledbg_c0$_disabledbg_bg$text$_ansi_off"
 }
 
 # function ___print_url (url, [text], [color])
@@ -507,7 +430,7 @@ function ___print_centered_fw ()
    msg=${msg//$_em0/$c_0}
 
    # echo -e "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
-   printf '%s\n' "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
+   printf '%s' "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
 }
 
 # function ___print_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
@@ -545,17 +468,19 @@ function ___print_fw ()
    msg=${msg//$_em1/$c_1}
    msg=${msg//$_em0/$c_0}
 
-   printf '%s\n' "$c_bg$c_0$msg$filler$_ansi_off"
+   printf '%b' "$c_bg$c_0$msg$filler$_ansi_off"
 }
 
-function ___cmd_descr ()
+function ___command_usage ()
 {
-   printf ' %s - %s\n' "$_ansi_bold$1$_ansi_off" "$2$_ansi_off"
-}
+   local command=$1
+   local usage=$2
+   local description=$3
 
-function ___cmd_usage ()
-{
-   printf ' Usage: %s\n' "$_ansi_black$_ansi_bg_white $1 $_ansi_off"
+   if [ "$description" != "" ]; then
+      printf '%s - %s\n\n' "$_ansi_bold$command$_ansi_off" "$description$_ansi_off"
+   fi
+   printf '%s%s%s: %s\n\n' "$_ansi_underline" "Usage" "$_ansi_underline_off"   "$_ansi_black$_ansi_bg_white $command $usage $_ansi_off"
 }
 
 # [conio.sh]------------8<------------8<------------8<------------8<------------8<------------8<------------8<------------
@@ -579,7 +504,8 @@ _CATEGORY_APP=${_AL_CATEGORIES[4]}
 _CATEGORY_NETWORK=${_AL_CATEGORIES[5]}
 
 # ----------------------------------------------------------------------
-___print_info_bg "[ <1>$_ilas_name<0> <2>$_ilas_version<0> (<2>$_ilas_build<0>) loading... ]"
+___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<2>$_ilas_build<0>) loading... ] "
+___cr
 # ----------------------------------------------------------------------
 
 # Disabled by now
@@ -588,10 +514,10 @@ ___print_info_bg "[ <1>$_ilas_name<0> <2>$_ilas_version<0> (<2>$_ilas_build<0>) 
 #    _BLINE=true
 #    _find_trash_color="light:red"
 #    _find_home_color="light:cyan"
-#    ___print_info "Using <1>bline<0>."
+#    ___print_info "Using <1>bline<0>.\n"
 # else
     _BLINE=false
-#    ___print_disabled "<1>bline<0> not found."
+#    ___print_disabled "<1>bline<0> not found.\n"
 # fi
 
 # Common aliases
@@ -642,12 +568,12 @@ if command -v eza >/dev/null 2>&1; then
    alias dg="d --git"
       dg_description="Directory listing, full information, git status."
       dg_category="$_CATEGORY_SHELL"
-   ___print_info "Using <1>eza<0> as <1>ls<0>."
+   ___print_info "Using <1>eza<0> as <1>ls<0>.\n"
 else
    alias d="ls --group-directories-first -l"
       d_description="Directory listing, full information."
       d_category="$_CATEGORY_SHELL"
-   ___print_disabled "<1>eza<0> not found."
+   ___print_disabled "<1>eza<0> not found.\n"
 fi
 alias da="d --all"
    da_description="Directory listing, full information, all files."
@@ -693,7 +619,7 @@ if command -v batcat &>/dev/null ; then
       bat_description="cat enhancement."
       bat_category="$_CATEGORY_SHELL"
 else
-   ___print_disabled "<1>batcat<0> not found."
+   ___print_disabled "<1>batcat<0> not found.\n"
 fi
 alias car=cat
    car_description="cat (correction)."
@@ -720,9 +646,9 @@ if command -v 7z &>/dev/null ; then
       _7x_description="Extract 7z archive contents."
       _7x_category="$_CATEGORY_COMPRESS"
 
-   ___print_info "<1>7z<0> aliases added."
+   ___print_info "<1>7z<0> aliases added.\n"
 else
-   ___print_disabled "<1>7z<0> not found."
+   ___print_disabled "<1>7z<0> not found.\n"
 fi
 
 # Is zip installed?
@@ -740,9 +666,9 @@ if command -v zip &>/dev/null ; then
       zx_description="Extract zip archive contents."
       zx_category="$_CATEGORY_COMPRESS"
 
-   ___print_info "<1>zip<0> aliases added."
+   ___print_info "<1>zip<0> aliases added.\n"
 else
-   ___print_disabled "<1>zip<0> not found."
+   ___print_disabled "<1>zip<0> not found.\n"
 fi
 
 # Is rar installed?
@@ -766,9 +692,9 @@ if command -v rar &>/dev/null ; then
       rt_description="Check rar archive data integrity."
       rt_category="$_CATEGORY_COMPRESS"
 
-   ___print_info "<1>rar<0> aliases added."
+   ___print_info "<1>rar<0> aliases added.\n"
 else
-   ___print_disabled "<1>rar<0> not found."
+   ___print_disabled "<1>rar<0> not found.\n"
 fi
 
 # Is arj installed?
@@ -786,9 +712,9 @@ if command -v arj &>/dev/null ; then
       at_description="Check arj archive data integrity."
       at_category="$_CATEGORY_COMPRESS"
 
-   ___print_info "<1>arj<0> aliases added."
+   ___print_info "<1>arj<0> aliases added.\n"
 else
-   ___print_disabled "<1>arj<0> not found."
+   ___print_disabled "<1>arj<0> not found.\n"
 fi
 
 alias supdate="sudo apt update && apt list --upgradable"
@@ -864,9 +790,8 @@ if command -v bc &>/dev/null ; then
 function ___calc ()
 {
    if [ $# -lt 1 ]; then
-      ___cmd_descr "calc" "$calc_description"
-      ___cmd_usage "calc arithmetic-expression"
-      echo
+      ___command_usage "calc" "arithmetic-expression" "$calc_description"
+      ___cr
    else
       # echo "$(( $* ))" # integer only
       echo "k=1024;m=k*1024;g=m*1024;t=g*1024;$*" | bc -l
@@ -882,9 +807,9 @@ if command -v cmatrix &>/dev/null ; then
    alias kmatrix='kill $(pidof cmatrix)'
          kmatrix_description="Kill Matrix screensaver (if Q does not quit)."
          kmatrix_category="$_CATEGORY_SHELL"
-   ___print_info "<1>cmatrix<0> aliases added."
+   ___print_info "<1>cmatrix<0> aliases added.\n"
 else
-   ___print_disabled "<1>cmatrix<0> not found."
+   ___print_disabled "<1>cmatrix<0> not found.\n"
 fi
 
 if command -v xclip-cutfile &>/dev/null ; then
@@ -897,9 +822,9 @@ if command -v xclip-cutfile &>/dev/null ; then
    alias xv=xclip-pastefile
       xv_description="Paste file(s) from the clipboard (only from console!)."
       xv_category="$_CATEGORY_SHELL"
-___print_info "<1>xclip<0> aliases added."
+   ___print_info "<1>xclip<0> aliases added.\n"
 else
-   ___print_disabled "<1>xclip<0> not found."
+   ___print_disabled "<1>xclip<0> not found.\n"
 fi
 
 if test -f "$HOME/Games/doom/ports/gzdoom/current/gzdoom"; then
@@ -910,18 +835,18 @@ if test -f "$HOME/Games/doom/ports/gzdoom/current/gzdoom"; then
    alias doomz="doom xs.pk3 bfriend1.pk3 levelinfo.pk3"
       doomz_description="Launch GZDoom with \"portable\" settings file and XS wad(s)."
       doomz_category="$_CATEGORY_APP"
-   ___print_info "<1>GZDoom<0> aliases added."
+   ___print_info "<1>GZDoom<0> aliases added.\n"
 else
-   ___print_disabled "<1>GZDoom<0> not found."
+   ___print_disabled "<1>GZDoom<0> not found.\n"
 fi
 
 if test -f "$HOME/wowsss/wowsss/wowsss.sh"; then
    alias wow="$HOME/wowsss/start.sh"
       wow_description="Launch WoWSSS."
       wow_category="$_CATEGORY_APP"
-   ___print_info "<1>WoWSSS<0> aliases added."
+   ___print_info "<1>WoWSSS<0> aliases added.\n"
 else
-   ___print_disabled "<1>WoWSSS<0> not found."
+   ___print_disabled "<1>WoWSSS<0> not found.\n"
 fi
 
 if command -v xclip-cutfile &>/dev/null ; then
@@ -929,12 +854,12 @@ if command -v xclip-cutfile &>/dev/null ; then
       alias cgtk="xclip -sel clip $HOME/.config/ivan/git-token.txt && echo Token copied to the clipboard."
          cgtk_description="Copies the github security token to the clipboard."
          cgtk_category="$_CATEGORY_APP"
-      ___print_info "<1>Git token<0> aliases added."
+      ___print_info "<1>Git token<0> aliases added.\n"
    else
-      ___print_disabled "<1>Git token<0> file not found."
+      ___print_disabled "<1>Git token<0> file not found.\n"
    fi
 else
-   ___print_disabled "<1>Git token<0>: <1>xclip<0> not found."
+   ___print_disabled "<1>Git token<0>: <1>xclip<0> not found.\n"
 fi
 
 # Debian --------------------------------------------------------
@@ -951,7 +876,7 @@ function ___debian_aliases ()
         *"Ubuntu"*) os_is_ubuntu=1;;
         *"Debian"*) os_is_debian=1;;
         *"mint"*)   os_is_ubuntu=1;;
-        *) ___print_error "___debian_aliases" "Unknown linux version [<1>$osname<0>].";;
+        *) ___print_error "<1>___debian_aliases<0>: Unknown linux version [<1>$osname<0>].\n";;
       esac
    fi
    if [ $os_is_debian -gt 0 ]; then
@@ -961,7 +886,7 @@ function ___debian_aliases ()
       alias reboot="sudo systemctl reboot"
          reboot_description="Reboot system (like Ubuntu)."
          reboot_category="$_CATEGORY_SYSTEM"
-      ___print_info "<1>Debian power<0> aliases added."
+      ___print_info "<1>Debian power<0> aliases added.\n"
    fi
 }
 ___debian_aliases
@@ -987,9 +912,9 @@ if test -f "$_save_all_script"; then
    alias saveall="$_save_all_script"
       saveall_description="Make a backup of all meaningful configurations."
       saveall_category="$_CATEGORY_SHELL"
-   ___print_info "<1>Backup script<0> found."
+   ___print_info "<1>Backup script<0> found.\n"
 else
-   ___print_disabled "<1>Backup script<0> not found $_quote1$_save_all_script$_quote2."
+   ___print_disabled "<1>Backup script<0> not found $_quote1$_save_all_script$_quote2.\n"
 fi
 
 # INAS ----------------------------------------------------------
@@ -1003,9 +928,9 @@ if test -f "/etc/samba/smb.conf"; then
    alias smbrestart="sudo service smbd restart"
       smbrestart_description="Restart samba service."
       smbrestart_category="$_CATEGORY_APP"
-   ___print_info "<1>Samba<0> aliases added."
+   ___print_info "<1>Samba<0> aliases added.\n"
 else
-   ___print_disabled "<1>Samba<0> not found."
+   ___print_disabled "<1>Samba<0> not found.\n"
 fi
 
 # ---------------------------------------------------------------
@@ -1038,14 +963,14 @@ fr_description="Show memory and disk usage."
 fr_category="$_CATEGORY_SYSTEM"
 if test -d "/shared/videoteca"; then
       alias fr="echo && free -h && echo && df -h / /shared/videoteca /shared/filter && echo"
-      ___print_info "<1>INAS-fr<0> alias added."
+      ___print_info "<1>INAS-fr<0> alias added.\n"
 else
    if [ $HOSTNAME = "cc" ]; then
       alias fr="echo && free -h && echo && df -h / /mnt/vol-4tb /mnt/vol-10tb && echo"
-      ___print_info "<1>CC-fr<0> alias added."
+      ___print_info "<1>CC-fr<0> alias added.\n"
    else
       alias fr="echo && free -h && echo && df -h / && echo"
-      ___print_info "<1>Base-fr<0> alias added."
+      ___print_info "<1>Base-fr<0> alias added.\n"
    fi
 fi
 
@@ -1060,12 +985,12 @@ if test -f "/bin/peres"; then # sudo apt install readpe
                                                    if test -f "$file"; then
                                                       peres -v "$1" 2> /dev/null | sort -k2
                                                    else
-                                                      ___print_error "exe-ver" "File $_quote1<1>$file<0>$_quote2 not found."
+                                                      ___print_error "<1>exe-ver<0>: File $_quote1<1>$file<0>$_quote2 not found.\n"
                                                    fi
                                                 }
-   ___print_info "<1>peres<0> aliases added."
+   ___print_info "<1>peres<0> aliases added.\n"
 else
-   ___print_disabled "<1>peres<0> not found."
+   ___print_disabled "<1>peres<0> not found.\n"
 fi
 
 
@@ -1094,7 +1019,7 @@ function ___cc_aliases ()
          alias inas="$fname"
             inas_description="Un/mount INAS volumes."
             inas_category="$_CATEGORY_NETWORK"
-         ___print_info "<1>INAS<0> mount alias added."
+         ___print_info "<1>INAS<0> mount alias added.\n"
       fi
 
       fname="$IVANTU_SCRIPTS_DIR/cmd-timetask.sh"
@@ -1103,7 +1028,7 @@ function ___cc_aliases ()
          alias timetask="$fname"
             timetask_description="Time a task."
             timetask_category="$_CATEGORY_SHELL"
-         ___print_info "<1>timetask<0> alias added."
+         ___print_info "<1>timetask<0> alias added.\n"
       fi
 
       fname="$IVANTU_SCRIPTS_DIR/cmd-apt-safe.sh"
@@ -1111,7 +1036,7 @@ function ___cc_aliases ()
          alias sapt="$fname"
             sapt_description="Safe apt."
             sapt_category="$_CATEGORY_SYSTEM"
-         ___print_info "<1>sapt<0> alias added."
+         ___print_info "<1>sapt<0> alias added.\n"
       fi
 
       fname="$IVANTU_SCRIPTS_DIR/cmd-game-save.sh"
@@ -1119,7 +1044,7 @@ function ___cc_aliases ()
          alias gsave="$fname"
             gsave_description="Backup selected game savegames."
             gsave_category="$_CATEGORY_APP"
-         ___print_info "<1>gsave<0> alias added."
+         ___print_info "<1>gsave<0> alias added.\n"
       fi
 
       fname="$IVANTU_SCRIPTS_DIR/cmd-game-restore.sh"
@@ -1127,7 +1052,7 @@ function ___cc_aliases ()
          alias grestore="$fname"
             grestore_description="Select and restore savegame."
             grestore_category="$_CATEGORY_APP"
-         ___print_info "<1>grestore<0> alias added."
+         ___print_info "<1>grestore<0> alias added.\n"
       fi
 
       fname="$IVANTU_SCRIPTS_DIR/cmd-timeshift-next.sh"
@@ -1135,7 +1060,7 @@ function ___cc_aliases ()
          alias timeshift-next="$fname"
             timeshift_next_description="Check Timeshift tasks."
             timeshift_next_category="$_CATEGORY_APP"
-         ___print_info "<1>timeshift-next<0> alias added."
+         ___print_info "<1>timeshift-next<0> alias added.\n"
       fi
    fi
 }
@@ -1151,9 +1076,8 @@ alias iplookup="___iplookup"
 function ___iplookup ()
 {
    if [ $# -lt 1 ]; then
-      ___cmd_descr "iplookup" "$iplookup_description"
-      ___cmd_usage "iplookup ip"
-      echo
+      ___command_usage "iplookup" "ip" "$iplookup_description"
+      ___cr
    else
       start "https://whatismyipaddress.com/ip/$1"
    fi
@@ -1201,7 +1125,7 @@ function ___editors_aliases ()
          let q_index++
       fi
    done
-   ___print_info "$s."
+   ___print_info "$s.\n"
 }
 ___editors_aliases
 
@@ -1233,9 +1157,8 @@ alias fh="___fh"
 function ___fh ()
 {
    if [ $# -lt 1 ]; then
-      ___cmd_descr "fh" "$fh_description"
-      ___cmd_usage "fh text"
-      echo
+      ___command_usage "fh" "text" "$fh_description"
+      ___cr
    else
       history | grep -F -- "$*"
    fi
@@ -1247,9 +1170,8 @@ alias fp="___fp"
 function ___fp ()
 {
    if [ $# -lt 1 ]; then
-      ___cmd_descr "fp" "$fp_description"
-      ___cmd_usage "fp name/fragment"
-      echo
+      ___command_usage "fp" "name/fragment" "$fp_description"
+      ___cr
    else
       pgrep -ia -- "$*"
    fi
@@ -1350,8 +1272,10 @@ function ___os_version ()
       os_version=$(lsb_release -sr)
       os_codename=$(lsb_release -sc)
       gdm_name=$XDG_CURRENT_DESKTOP
-      ___print_info_bg $_ansi_white"System"
-      ___print_info "  <1>$os_name <2>$os_version<0> <3>$(uname -m)<0> ($os_codename) [<2>$(uname):$OSTYPE<0>] Kernel: <2>$(uname -r)<0>"
+      ___cr
+      ___print_info_bg " System "
+      ___cr
+      ___print_info "$_indent1<1>$os_name <2>$os_version<0> <3>$(uname -m)<0> ($os_codename) [<2>$(uname):$OSTYPE<0>] Kernel: <2>$(uname -r)<0>\n"
       seconds1=$(stat / --format=%W)
       seconds2=$(___get_current_time)
 
@@ -1359,15 +1283,17 @@ function ___os_version ()
       # date --date='2025-08-01 01:43:26' +"%s"  --->  1754005406
       local seconds0=1754005406
 
-      ___print_info "  Installed on <2>$(___datetime_to_string $(stat / --format=%W))<0> [<3>$(___elapsed_date_to_string $(($seconds2 - $seconds1)))<0>] [Day 0: <1>$(___elapsed_date_to_string $(($seconds2 - $seconds0)))<0>]"
+      ___print_info "$_indent1""Installed on <2>$(___datetime_to_string $(stat / --format=%W))<0> [<3>$(___elapsed_date_to_string $(($seconds2 - $seconds1)))<0>] [Day 0: <1>$(___elapsed_date_to_string $(($seconds2 - $seconds0)))<0>]\n"
 
-      ___print_info_bg $_ansi_white"Session"
+      ___cr
+      ___print_info_bg " Session "
+      ___cr
       os_ip=$(hostname -I 2>&1)
-      ___print_info "  <1>$USER<0>[<2>$UID<0>]@<1>$HOSTNAME<0> - <3>$os_ip<0>"
-      ___print_info "  <1>$XDG_SESSION_TYPE<0> (<2>$XDG_SESSION_DESKTOP<0>) session on <3>$gdm_name<0>"
+      ___print_info "$_indent1<1>$USER<0>[<2>$UID<0>]@<1>$HOSTNAME<0> - <3>$os_ip<0>\n"
+      ___print_info "$_indent1<1>$XDG_SESSION_TYPE<0> (<2>$XDG_SESSION_DESKTOP<0>) session on <3>$gdm_name<0>\n"
       seconds1=$(awk '{print int($1)}' /proc/uptime)
       seconds2=$(___elapsed_time_to_string $seconds1)
-      ___print_info "  Uptime: <2>$seconds2<0>"
+      ___print_info "$_indent1""Uptime: <2>$seconds2<0>\n"
 
       if [[ $gdm_name == *"GNOME"* ]]; then
          gnome-shell --version | sed 's/^/   /'
@@ -1377,12 +1303,14 @@ function ___os_version ()
          kf5-config --version | sed 's/^/ /'
       fi
    else
-      ___print_info "Unknown OS version."
+      ___print_info "Unknown OS version.\n"
    fi
 
    local shellfn shellver terminal terminalfn
 
-   ___print_info_bg $_ansi_white"Shell"
+   ___cr
+   ___print_info_bg " Shell "
+   ___cr
 # cat /proc/$$/comm -> bash
    shellfn=$(basename "$SHELL")
    terminal=$(ps -o 'cmd=' -p $(ps -o 'ppid=' -p $$))
@@ -1391,46 +1319,51 @@ function ___os_version ()
       "bash") shellver="$BASH_VERSION ";;
            *) shellver="";;
    esac
-   ___print_info "  <1>$shellfn<0> <2>$shellver<0>(<3>$SHELL<0>) on <1>$terminalfn<0> (<2>$TERM<0>)"
+   ___print_info "$_indent1<1>$shellfn<0> <2>$shellver<0>(<3>$SHELL<0>) on <1>$terminalfn<0> (<2>$TERM<0>)\n"
 
-   ___print_info_bg $_ansi_white"Aliases"
-   ___print_info "  <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>)"
-   echo ""
+   ___cr
+   ___print_info_bg " Aliases "
+   ___cr
+   ___print_info "$_indent1<1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>)\n"
+   ___cr
 }
 
-alias ft=___ft
-   ft_description="Find text inside files (ignore case, recursive and line numbers)."
-   ft_category="$_CATEGORY_FILE"
-function ___ft ()
-{
-   if [ $# -lt 1 ]; then
-      ___cmd_descr "ft" "$ft_description"
-      ___cmd_usage "ft text [path=.]"
-      echo
-   else
-      local text=$1
-      local path=$2
-      if [ $# -lt 2 ]; then
-         path="."
-      fi
-      path=$(realpath "$path")
-      if $_BLINE ; then
-         grep -rni "$text" "$path" | bline -m .Trash-1000 $_find_trash_color | bline -m $HOME $_find_home_color
-      else
-         grep -rni "$text" "$path"
-      fi
-   fi
-}
+_script="$IVANTU_SCRIPTS_DIR/cmd-find-text.sh"
+if test -f "$_script"; then
+   alias ft="$_script"
+      ft_description="Search for literal string(s) in files recursively."
+      ft_category="$_CATEGORY_FILE"
+   ___print_info "<1>ft<0> alias added.\n"
+fi
+
+# function ___ft ()
+# {
+#    if [ $# -lt 1 ]; then
+#       ___command_usage "ft" "text [path=.]" "$ft_description"
+#       ___cr
+#    else
+#       local text=$1
+#       local path=$2
+#       if [ $# -lt 2 ]; then
+#          path="."
+#       fi
+#       path=$(realpath "$path")
+#       if $_BLINE ; then
+#          grep -rni "$text" "$path" | bline -m .Trash-1000 $_find_trash_color | bline -m $HOME $_find_home_color
+#       else
+#          grep -rni "$text" "$path"
+#       fi
+#    fi
+# }
 
 alias ff=___ff
-   ff_description="Find files."
+   ff_description="Find files by file name."
    ff_category="$_CATEGORY_FILE"
 function ___ff ()
 {
    if [ $# -lt 1 ]; then
-      ___cmd_descr "ff" "$ff_description"
-      ___cmd_usage "ff name-pattern [path=.]"
-      echo
+      ___command_usage "ff" "name-pattern [path=.]" "$ff_description"
+      ___cr
    else
       local pattern=$1
       local path=$2
@@ -1460,9 +1393,8 @@ function ___pdu ()
 
    local path=$1
    if [ "$path" == "" ]; then
-      ___cmd_descr "pdu" "$pdu_description"
-      ___cmd_usage "pdu path [-m/-b] [seconds update]"
-      echo
+      ___command_usage "pdu" "path [-m/-b] [seconds update]" "$pdu_description"
+      ___cr
       return
    fi
    path=$(realpath "$path")
@@ -1474,7 +1406,7 @@ function ___pdu ()
       magn='MB'
    fi
 
-   ___print_info "Progressive disk usage in \"<1>$path<0>\" (<2>$update<0> seconds update):"
+   ___print_info "Progressive disk usage in \"<1>$path<0>\" (<2>$update<0> seconds update):\n"
    # du "$path" -s "$mode"
    read size0 _ < <(du "$path" "-s" "$mode" 2> /dev/null)
 
@@ -1492,9 +1424,8 @@ alias count=___count_files
 function ___count_files ()
 {
    if [ $# -lt 1 ]; then
-      ___cmd_descr "count" "$count_description"
-      ___cmd_usage "count path"
-      echo
+      ___command_usage "count" "path" "$count_description"
+      ___cr
    else
       local path=$1
       local d=
@@ -1518,9 +1449,8 @@ alias chmn="chm 644"
 function ___chm ()
 {
    if [ $# -lt 1 ]; then
-      ___cmd_descr "chm" "$chm_description"
-      ___cmd_usage "chm value [path=.]"
-      echo
+      ___command_usage "chm" "chm value [path=.]" "$chm_description"
+      ___cr
    else
       local value=$1
       local path=$2
@@ -1560,8 +1490,7 @@ function ___go_dir ()
    c2=$'\e[0m'
 
    if [ $# -lt 1 ]; then
-      ___cmd_descr "go" "$go_description"
-      ___cmd_usage "go dir-id"
+      ___command_usage "go" "dir-id" "$go_description"
       for (( i=0 ; i<$n ; i++ ));
       do
          s=${___go_dirs[$i]}
@@ -1601,7 +1530,7 @@ dir=$(___trim "$dir")
             return
          fi
       done
-      ___print_error "go" "dir-id $_quote1<1>$id0<0>$_quote2 not found."
+      ___print_error "<1>go<0>: dir-id $_quote1<1>$id0<0>$_quote2 not found.\n"
    fi
 }
 
@@ -1630,21 +1559,28 @@ function ___complete_go ()
 }
 complete -F ___complete_go go
 
-alias desktop_link=_desktop_link
+alias desktop-update="xdg-desktop-menu forceupdate"
+   desktop_update_description="Refresh *.desktop files."
+   desktop_update_category="$_CATEGORY_SHELL"
+alias desktop-link=_desktop_link
    desktop_link_description="Create an absolute symbolic link in the desktop to the specified file."
    desktop_link_category="$_CATEGORY_FILE"
 function _desktop_link ()
 {
    if [ $# -lt 2 ]; then
-      ___cmd_descr "desktop_link" "$desktop_link_description"
-      ___cmd_usage "desktop_link full-source-file-name destination-link-only-name"
-      echo
+      ___command_usage "desktop_link" "full-source-file-name destination-link-only-name" "$desktop_link_description"
+      ___cr
    else
       local source=$1
       local dest=$2
       ln -s "$(realpath "$source")" "$HOME/Desktop/$dest"
    fi
 }
+if test -d "$HOME/.local/share/icons/Ivantu"; then
+   alias icons-update="gtk-update-icon-cache $HOME/.local/share/icons/Ivantu"
+      icons_update_description="Refresh Ivantu icons."
+      icons_update_category="$_CATEGORY_SHELL"
+fi
 
 alias all=_list_aliases
    all_description="Show a list of aliases."
@@ -1676,7 +1612,7 @@ function _list_aliases ()
          if [ "$cmd" != "?" ]; then
             str=${BASH_ALIASES[$cmd]}
             if [ "$str" = "" ]; then
-               ___print_error "all" "Unknown alias $_quote1<1>$cmd<0>$_quote2."
+               ___print_error "<1>all<0>: Unknown alias $_quote1<1>$cmd<0>$_quote2.\n"
             else
                ___print_alias 1 0 "$cmd"
                return
@@ -1814,7 +1750,8 @@ complete -F ___complete_all all
 # complete -W "help verbose version" all
 
 # ----------------------------------------------------------------------
-___print_info_bg "[ <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loaded. ]"
+___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loaded. ] "
+___cr
 # ----------------------------------------------------------------------
 
 # ----------------------------------------------------------------------

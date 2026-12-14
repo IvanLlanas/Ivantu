@@ -99,7 +99,7 @@ function setup_grub_menu ()
       # Patch GRUB files to change some strings.
       confirm 0 "Patch GRUB script for text strings customization"
       if [ $var_confirmed -gt 0 ]; then
-         ___print_info "Patching scripts..."
+         ___print_info "Patching scripts...\n"
          # Backup files in /etc/grub.d
          local grub_dir="/etc/grub.d"
          local grub_dir_backup="$grub_dir/backup"
@@ -107,18 +107,18 @@ function setup_grub_menu ()
             sudo mkdir -p "$grub_dir_backup"
             copy_dir 1 "$grub_dir" "$grub_dir_backup"
          fi
-         ___print_info "Patching \"Advanced options\" strings..."
-         # sudo sed -i 's/\"Advanced options /\"   Advanced options /g' "$grub_dir"/*
+         ___print_info "Patching \"Advanced options\" strings...\n"
          find "$grub_dir"/* -maxdepth 0 -type f -exec sudo sed -i 's/\"Advanced options /\"   Advanced options /g' {} ';'
+         # sudo sed -i 's/\"Advanced options /\"   Advanced options /g' "$grub_dir"/*
 
-         ___print_info "Patching distributor strings..."
+         ___print_info "Patching distributor strings...\n"
          sudo sed -i 's/OS=\"\${GRUB_DISTRIBUTOR} GNU\/Linux\"/OS=\"${GRUB_DISTRIBUTOR}\"/g' "$grub_dir"/10_linux
       else
-         ___print_info $skipping_
+         ___print_info $skipping_"\n"
       fi
       sudo update-grub
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -158,10 +158,10 @@ function setup_boot_logos ()
 
       # All plymouth data and config needs to be embedded inside initramfs to be applied in iso boot,
       # so you need to apply:
-      ___print_info "Updating initramfs..."
+      ___print_info "Updating initramfs...\n"
       sudo update-initramfs -u
 
-      ___print_info "Installing gnome login and control-center images..."
+      ___print_info "Installing gnome login and control-center images...\n"
 
       # Images used in the gnome-control-center about panel
       local dir="/usr/share/pixmaps"
@@ -179,7 +179,7 @@ function setup_boot_logos ()
       fi
 
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -194,7 +194,7 @@ function setup_login_screen_wallpaper ()
       local script=ubuntu-gdm-set-background/src/post-23.sh
       sudo $script --image "$var_selected_filename"
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -206,51 +206,51 @@ function setup_desktop_appearance ()
    print_title "$var_current_category" "Setup <1>desktop<0> appearance"
    confirm 1 "Apply themed colors and options to the desktop"
    if [ $var_confirmed -gt 0 ]; then
-      ___print_info "Setting up dark mode and colors..."
+      ___print_info "Setting up dark mode and colors...\n"
 
       local gtk=${THEME_GTKTHEMES[$theme_index]}
       local icon=${THEME_ICONTHEMES[$theme_index]}
       _gui_set_themes "$gtk" "$icon"
 
-      ___print_info "Setting up dock..."
+      ___print_info "Setting up dock...\n"
       gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true | sed 's/^/  gs: /'
       gsettings set org.gnome.shell.extensions.dash-to-dock dock-position LEFT | sed 's/^/  gs: /'
       gsettings set org.gnome.shell.extensions.dash-to-dock extend-height false | sed 's/^/  gs: /'
       gsettings set org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 48 | sed 's/^/  gs: /'
 
-      ___print_info "Setting up dialogs..."
+      ___print_info "Setting up dialogs...\n"
       gsettings set org.gnome.mutter attach-modal-dialogs false | sed 's/^/  gs: /'
 
-      ___print_info "Setting up calendar..."
+      ___print_info "Setting up calendar...\n"
       gsettings set org.gnome.desktop.interface clock-show-weekday true | sed 's/^/  gs: /'
 
       gsettings set org.gnome.shell.extensions.dash-to-dock transparency-mode FIXED   | sed 's/^/  gs: /'
       gsettings set org.gnome.shell.extensions.dash-to-dock background-opacity 0.75   | sed 's/^/  gs: /'
       # gsettings set org.gnome.shell.extensions.dash-to-dock unity-backlit-items true  | sed 's/^/  gs: /'
 
-      ___print_info "Setting new icons corner..."
+      ___print_info "Setting new icons corner...\n"
       gsettings set org.gnome.shell.extensions.ding start-corner 'top-left' | sed 's/^/  gs: /'
 
-      ___print_info "Showing trash icon on desktop..."
+      ___print_info "Showing trash icon on desktop...\n"
       gsettings set org.gnome.shell.extensions.ding show-trash true | sed 's/^/  gs: /'
 
-      ___print_info "Hiding trash icon from dock..."
+      ___print_info "Hiding trash icon from dock...\n"
       gsettings set org.gnome.shell.extensions.dash-to-dock show-trash false | sed 's/^/  gs: /'
 
-      ___print_info "Hiding personal folder icon..."
+      ___print_info "Hiding personal folder icon...\n"
       gsettings set org.gnome.shell.extensions.ding show-home false | sed 's/^/  gs: /'
 
-      ___print_info "Setting mouse pointer size..."
+      ___print_info "Setting mouse pointer size...\n"
       gsettings set org.gnome.desktop.interface cursor-size 48 | sed 's/^/  gs: /'
 
-      ___print_info "Setting workspaces number..."
+      ___print_info "Setting workspaces number...\n"
       gsettings set org.gnome.desktop.wm.preferences num-workspaces 1 | sed 's/^/  gs: /'
       gsettings set org.gnome.mutter dynamic-workspaces false | sed 's/^/  gs: /'
       #dconf write /org/gnome/desktop/wm/preferences/num-workspaces 1
    else
-      ___print_info $skipping_
+      ___print_info $skipping_"\n"
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -297,10 +297,10 @@ function setup_desktop_wallpaper ()
    print_title "$var_current_category" "Setup desktop <1>wallpaper<0>"
    select_available_filename 0 "$_wallpapers_dir" "-wallpaper.jpg"
    if [ ! -z "$var_selected_filename" ]; then
-      ___print_info "Applying wallpaper..."
+      ___print_info "Applying wallpaper...\n"
       gsettings set org.gnome.desktop.background picture-uri-dark "file:///$var_selected_filename" | sed 's/^/  gs: /'
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -312,10 +312,10 @@ function setup_user_icon ()
    print_title "$var_current_category" "Setup <1>user icon<0>"
    select_available_filename 0 "$_avatars_dir" "-avatar-1.png"
    if [ ! -z "$var_selected_filename" ]; then
-      ___print_info "Applying user icon..."
+      ___print_info "Applying user icon...\n"
       busctl call org.freedesktop.Accounts /org/freedesktop/Accounts/User$UID org.freedesktop.Accounts.User SetIconFile s "$var_selected_filename" | sed 's/^/  busctl: /'
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -346,7 +346,7 @@ function install_gnome_shell_extension ()
          # ----------------------------------------------------------
          local fonts_dir="$ext_dir/fonts"
          if [ -d "$fonts_dir" ]; then
-            ___print_info "Installing fonts..."
+            ___print_info "Installing fonts...\n"
             local local_fonts_dir="$HOME/.local/share/fonts"
             mkdir -p "$local_fonts_dir"
             copy_dir 0 "$fonts_dir" "$local_fonts_dir"
@@ -377,9 +377,9 @@ function install_gnome_shell_extension ()
          fi
       else
             gnome-extensions enable "$id"
-         ___print_info $skipping_
+         ___print_info $skipping_"\n"
       fi
-      CR
+      ___cr
    else
       log 2 "Extension \"<1>$id<0>\" already installed."
       var_installed=1
@@ -429,10 +429,10 @@ function setup_gnome_extensions ()
       fi
       if [ $var_installed -ge 2 ]; then
          installed_new=1
-         ___print_info "Setting weekday and date for <1>dash-to-panel<0>..."
+         ___print_info "Setting weekday and date for <1>dash-to-panel<0>...\n"
          gsettings set org.gnome.desktop.interface clock-show-weekday true | sed 's/^/  gs: /'
          gsettings set org.gnome.desktop.interface clock-show-date false | sed 's/^/  gs: /'
-         CR
+         ___cr
       fi
 
 # azclock@azclock.gitlab.com
@@ -471,7 +471,8 @@ function setup_gnome_extensions ()
       fi
       configfile="$configfile.dconf"
       if [ ! -f "$_extensions_dir/azclock/$configfile" ]; then
-         ___print_error_bg "<1>azclock<0> configuration file <1>$configfile<0> not found."
+         ___print_error_bg " <1>azclock<0> configuration file <1>$configfile<0> not found. "
+         ___cr
       else
          log 2 ""
          install_gnome_shell_extension 'azclock@azclock.gitlab.com' 'azclock' '/org/gnome/shell/extensions/azclock/' "$configfile"
@@ -564,13 +565,15 @@ function setup_gnome_extensions ()
 
       if [ $installed_new -ge 1 ]; then
          if [ $_activate_extensions -gt 0 ]; then
-            ___print_warning_bg "WARNING: Make sure the newly installed extensions have been properly activated and configured from the <1>Extension Manager<0>."
+            ___print_warning_bg " WARNING: Make sure the newly installed extensions have been properly activated and configured from the <1>Extension Manager<0>. "
+            ___cr
          else
-            ___print_warning_bg "WARNING: to activate newly installed extensions you must log out and manually activate them from the <1>Extension Manager<0>."
+            ___print_warning_bg " WARNING: to activate newly installed extensions you must log out and manually activate them from the <1>Extension Manager<0>. "
+            ___cr
          fi
-         CR
+         ___cr
       fi
 
    fi
-   CR
+   ___cr
 }

@@ -27,14 +27,16 @@ ext=7z
 dir_dropbox=$HOME/Dropbox/my-config/cc
 
 # ----------------------------------------------------------------------
-___print_info_bg "Saving <1>bash<0> files..."
+___print_info_bg " Saving <1>bash<0> files... "
+___cr
 cd
 cpv .bashrc "$dir_dropbox/bashrc"
 cpv .bash_aliases "$dir_dropbox/bash_aliases"
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Saving <1>eza<0> theme..."
+___cr
+___print_info_bg " Saving <1>eza<0> theme... "
+___cr
 folder="$HOME/.config/eza/"
 dir_dest=$dir_dropbox/eza
 filename=theme.yml
@@ -45,8 +47,9 @@ cpv $filename $dir_dest
 echo $folder > $dir_dest/eza-location.txt
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Saving <1>Ptyxis<0> theme..."
+___cr
+___print_info_bg " Saving <1>Ptyxis<0> theme... "
+___cr
 folder="$HOME/.local/share/org.gnome.Ptyxis/palettes/"
 dir_dest=$dir_dropbox/ptyxis
 filename=ptyxis-ivan.palette
@@ -56,8 +59,9 @@ cpv $filename $dir_dest
 echo $folder > $dir_dest/ptyxis-location.txt
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Saving <1>config/ivan<0>..."
+___cr
+___print_info_bg " Saving <1>config/ivan<0>... "
+___cr
 folder="$HOME/.config/ivan/"
 filename=config-ivan
 filename2=$filename.$ext
@@ -68,8 +72,9 @@ mvv $filename2 $dir_dropbox
 echo $folder > $dir_dropbox/$filename-location.txt
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Saving <1>desktop<0> files..."
+___cr
+___print_info_bg " Saving <1>desktop<0> files... "
+___cr
 folder="$HOME/Desktop/"
 filename=desktop
 filename2=$filename.$ext
@@ -79,8 +84,9 @@ mvv $filename2 $dir_dropbox
 echo $folder > $dir_dropbox/$filename-location.txt
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Saving <1>autostart<0> files..."
+___cr
+___print_info_bg " Saving <1>autostart<0> files... "
+___cr
 folder="$HOME/.config/autostart/"
 filename=autostart
 filename2=$filename.$ext
@@ -90,8 +96,9 @@ mvv $filename2 $dir_dropbox
 echo $folder > $dir_dropbox/$filename-location.txt
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Saving <1>XnView<0> configuration..."
+___cr
+___print_info_bg " Saving <1>XnView<0> configuration... "
+___cr
 folder="$HOME/.config/xnviewmp/"
 filename=xnview
 filename2=$filename.$ext
@@ -101,9 +108,9 @@ mvv $filename2 $dir_dropbox
 echo $folder > $dir_dropbox/$filename-location.txt
 
 # ----------------------------------------------------------------------
-# echo
-# ___print_info_bg "Saving <1>Dash-to-Panel<0> configuration..."
-# cd
+# ___cr
+# ___print_info_bg " Saving <1>Dash-to-Panel<0> configuration... "
+# ___cr
 # filename=cc-dash-to-panel-settings
 # filename2=$filename.dconf
 # filename3=$filename-install.sh
@@ -112,8 +119,9 @@ echo $folder > $dir_dropbox/$filename-location.txt
 # echo dconf load /org/gnome/shell/extensions/dash-to-panel/ "<" $filename2 > $dir_dropbox/$filename3
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Saving <1>local-kate<0>..."
+___cr
+___print_info_bg " Saving <1>local-kate<0>... "
+___cr
 folder="$HOME/.local/share/kate/"
 filename=kate-files
 filename2=$filename.$ext
@@ -124,6 +132,6 @@ mvv $filename2 $dir_dest
 echo $folder > $dir_dest/$filename-location.txt
 
 # ----------------------------------------------------------------------
-echo
-___print_info_bg "Remember to save <1>panorama<0> and <1>dark-reader<0> settings."
-echo
+___cr
+___print_info_bg " Remember to save <1>panorama<0> and <1>dark-reader<0> settings. "
+___cr

@@ -19,7 +19,8 @@ get_config() {
 }
 
 if [[ ! -r "$CONFIG" ]]; then
-   ___print_error_bg "$CMD" "cannot read <1>$CONFIG<0>."
+   ___print_error_bg " <2>$CMD<0>: cannot read <1>$CONFIG<0>. "
+   ___cr
    exit 1
 fi
 
@@ -66,31 +67,34 @@ for tag in H D W M B; do
 done
 
 if ((${#ACTIVE[@]} == 0)); then
-   ___print_info "$CMD" "No active scheduled task."
+   ___print_info "$CMD<0>: No active scheduled task.\n"
    exit 0
 fi
 
 # ----------------------------------------------------------
 sudo echo
-___print_info_bg "Scheduled tasks"
+___print_info_bg " Scheduled tasks "
+___cr
 
 for tag in "${ACTIVE[@]}"; do
     count=$(get_config "${COUNTS[$tag]}")
     printf -v s -- " %s - <1>%s<0> kept snaphots." "${LABELS[$tag]}" "$count"
-    ___print_info "$s"
+    ___print_info "$s\n"
 done
 
 # Get snapshot list from Timeshift
 SNAPSHOTS=$(sudo timeshift --list 2>/dev/null)
 
 if [[ $? -ne 0 || -z "$SNAPSHOTS" ]]; then
-   ___print_error_bg "$CMD" "cannot check the snapshots."
+   ___print_error_bg " <2>$CMD<0>: cannot check the snapshots. "
+   ___cr
    exit 1
 fi
 
 # ----------------------------------------------------------
 echo
-___print_info_bg "Snapshots"
+___print_info_bg " Snapshots "
+___cr
 
 # Last date of each label
 declare -A LAST_EPOCH
@@ -124,13 +128,14 @@ done < <(
 for tag in H D W M B; do
    if [[ -n "${LAST_NAME[$tag]}" ]]; then
       printf -v s -- " %s - <1>%s<0>" "${LABELS[$tag]}" "${LAST_NAME[$tag]}"
-      ___print_info "$s"
+      ___print_info "$s\n"
    fi
 done
 
 # ----------------------------------------------------------
 echo
-___print_info_bg "Next checks"
+___print_info_bg " Next checks "
+___cr
 
 # First cron check previous to this message
 NOW=$(date +%s)
@@ -138,7 +143,7 @@ NEXT_CRON=$(( (NOW / 3600 + 1) * 3600 ))
 
 v="$(date -d "@$NEXT_CRON" '+%d/%m/%Y %H:%M')"
 printf -v s -- " Next cron check: <1>%s<0>" "$v"
-___print_info "$s"
+___print_info "$s\n"
 
 echo
 
@@ -150,13 +155,14 @@ for tag in "${ACTIVE[@]}"; do
       continue
    fi
 
-   ___print_info_bg "${LABELS[$tag]}"
+   ___print_info_bg " ${LABELS[$tag]} "
+   ___cr
 
    if [[ -z "${LAST_EPOCH[$tag]}" ]]; then
-      ___print_info " No previous snapshots."
+      ___print_info " No previous snapshots.\n"
       v="$(date -d "@$NEXT_CRON" '+%d/%m/%Y %H:%M')"
       printf -v s -- " Next check: <1>$v<0>"
-      ___print_info "%s"
+      ___print_info "%s\n"
       echo
       continue
    fi
@@ -166,7 +172,7 @@ for tag in "${ACTIVE[@]}"; do
 
    v="$(date -d "@$last" '+%d/%m/%Y %H:%M:%S')"
    printf -v s " Last snapshot: <3>$v<0>"
-   ___print_info "$s"
+   ___print_info "$s\n"
 
     # Find the first time-based check that meets the Timeshift rule.
     found=0
@@ -191,9 +197,9 @@ for tag in "${ACTIVE[@]}"; do
     if (( found )); then
         v=$(date -d "@$candidate" '+%A %d/%m/%Y %H:%M')
         printf -v s -- " Next scheduled snapshot: <2>$v<0>"
-        ___print_info "$s"
+        ___print_info "$s\n"
     else
-        ___print_error "Could not be calculated within the interval."
+        ___print_error "Could not be calculated within the interval.\n"
     fi
 
     echo

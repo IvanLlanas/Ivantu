@@ -1,32 +1,41 @@
 # --------------------------------------------------------------------------------
 # conio.sh - Console Input/Output routines
+# Version 2.0 (2026/12/13)
 # --------------------------------------------------------------------------------
 # function ___trim (text)
 # function ___get_current_time ()
 # function ___datetime_to_string (date, [format])
 
-# function ___print_text (text)
-# function ___print_info (command, [text])
-# function ___print_info_bg (command, [text])
-# function ___print_warning (command, [text])
-# function ___print_warning_bg (command, [text])
-# function ___print_error (command, [text])
-# function ___print_error_bg (command, [text])
-# function ___print_disabled (command, [text])
-# function ___print_disabled_bg (command, [text])
+# function ___cr ()
+# function ___print (text)
+# function ___print_info (text)
+# function ___print_info_bg (text)
+# function ___print_warning (text)
+# function ___print_warning_bg (text)
+# function ___print_error (text)
+# function ___print_error_bg (text)
+# function ___print_disabled (text)
+# function ___print_disabled_bg (text)
 # function ___print_url (url, [text], [color])
 # function ___print_centered_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
 # function ___print_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
-# function ___cmd_descr ()
-# function ___cmd_usage ()
+
+# function ___command_usage (command, usage, [description])
 
 # --------------------------------------------------------------------------------
 #pragma once
+
+_indent1="   "
+_indent2="$_indent1$_indent1"
+_indent3="$_indent1$_indent2"
+_indent4="$_indent1$_indent3"
 
 # ANSI colors ----------------------------------------------------------
 
 _ansi_off=$'\e[0m'
 _ansi_bold=$'\e[1m'
+_ansi_underline=$'\e[4m'
+_ansi_underline_off=$'\e[24m'
 
 _ansi_default=$'\e[39m'
 _ansi_bg_default=$'\e[49m'
@@ -79,13 +88,6 @@ _quote1='<'
 _quote2='>'
 _quotel1='['
 _quotel2=']'
-
-# ___print_text colors -------------------------------------------------
-_text_c0=$_ansi_lwhite
-_text_c1=$_ansi_lyellow
-_text_c2=$_ansi_lcyan
-_text_c3=$_ansi_lgreen
-_text_bg=$_ansi_bg_default
 
 # ___print_info colors -------------------------------------------------
 _info_c0=$_ansi_lwhite
@@ -143,7 +145,7 @@ _disabledbg_c2=$_ansi_lcyan
 _disabledbg_c3=$_ansi_lgreen
 _disabledbg_bg=$_ansi_bg_green
 
-# ___print_info_bg colors ----------------------------------------------
+# Date and time formats ------------------------------------------------
 _date_format_filename='%Y-%m-%d'
 _datetime_format_filename=$_date_format_filename'__%H-%M-%S'
 _date_format_screen='%Y/%m/%d'
@@ -209,197 +211,118 @@ function ___datetime_to_string ()
 #  echo $(date -d@$dt '+%Y/%m/%d %H:%M:%S')
 }
 
-# function ___print_text (text)
-# Prints a text to standard output. No CR or leading/trailing space.
-function ___print_text ()
+# function ___cr ()
+function ___cr ()
 {
-   local text="$1"
-
-   text=${text//$_em3/$_text_c3}
-   text=${text//$_em2/$_text_c2}
-   text=${text//$_em1/$_text_c1}
-   text=${text//$_em0/$_text_c0}
-   printf '%s' "$_text_c0$_text_bg$text$_ansi_off"
+   printf '\n'
 }
 
-# function ___print_info (command, [text])
-# function ___print_info_bg (command, [text])
+
+# function ___print (text)
+function ___print ()
+{
+   local text="$1"
+   printf '%b' "$text"
+}
+
+# function ___print_info (text)
+# function ___print_info_bg (text)
 # Prints an information message.
 function ___print_info ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_info_c3}
-   command=${command//$_em2/$_info_c2}
-   command=${command//$_em1/$_info_c1}
-   command=${command//$_em0/$_info_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_info_c0$_info_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_info_c3}
-      text=${text//$_em2/$_info_c2}
-      text=${text//$_em1/$_info_c1}
-      text=${text//$_em0/$_info_c0}
-      printf '%s\n' "$_info_c1$_info_bg $command$_info_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_info_c3}
+   text=${text//$_em2/$_info_c2}
+   text=${text//$_em1/$_info_c1}
+   text=${text//$_em0/$_info_c0}
+   printf '%b' "$_info_c0$_info_bg$text$_ansi_off"
 }
 
 function ___print_info_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_infobg_c3}
-   command=${command//$_em2/$_infobg_c2}
-   command=${command//$_em1/$_infobg_c1}
-   command=${command//$_em0/$_infobg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_ansi_bold$_infobg_c0$_infobg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_infobg_c3}
-      text=${text//$_em2/$_infobg_c2}
-      text=${text//$_em1/$_infobg_c1}
-      text=${text//$_em0/$_infobg_c0}
-      printf '%s\n' "$_ansi_bold$_infobg_c1$_infobg_bg $command$_infobg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_infobg_c3}
+   text=${text//$_em2/$_infobg_c2}
+   text=${text//$_em1/$_infobg_c1}
+   text=${text//$_em0/$_infobg_c0}
+   printf '%b' "$_ansi_bold$_infobg_c0$_infobg_bg$text$_ansi_off"
 }
 
-# function ___print_warning (command, [text])
-# function ___print_warning_bg (command, [text])
+# function ___print_warning (text)
+# function ___print_warning_bg (text)
 # Prints a warning message.
 function ___print_warning ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_warning_c3}
-   command=${command//$_em2/$_warning_c2}
-   command=${command//$_em1/$_warning_c1}
-   command=${command//$_em0/$_warning_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_warning_c0$_warning_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_warning_c3}
-      text=${text//$_em2/$_warning_c2}
-      text=${text//$_em1/$_warning_c1}
-      text=${text//$_em0/$_warning_c0}
-      printf '%s\n' "$_warning_c1$_warning_bg $command$_warning_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_warning_c3}
+   text=${text//$_em2/$_warning_c2}
+   text=${text//$_em1/$_warning_c1}
+   text=${text//$_em0/$_warning_c0}
+   printf '%b' "$_warning_c0$_warning_bg$text$_ansi_off"
 }
 
 function ___print_warning_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_warningbg_c3}
-   command=${command//$_em2/$_warningbg_c2}
-   command=${command//$_em1/$_warningbg_c1}
-   command=${command//$_em0/$_warningbg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_warningbg_c0$_warningbg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_warningbg_c3}
-      text=${text//$_em2/$_warningbg_c2}
-      text=${text//$_em1/$_warningbg_c1}
-      text=${text//$_em0/$_warningbg_c0}
-      printf '%s\n' "$_warningbg_c1$_warningbg_bg $command$_warningbg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_warningbg_c3}
+   text=${text//$_em2/$_warningbg_c2}
+   text=${text//$_em1/$_warningbg_c1}
+   text=${text//$_em0/$_warningbg_c0}
+   printf '%b' "$_warningbg_c0$_warningbg_bg$text$_ansi_off"
 }
 
-# function ___print_error (command, [text])
-# function ___print_error_bg (command, [text])
+# function ___print_error (text)
+# function ___print_error_bg (text)
 # Prints an error message.
 function ___print_error ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_error_c3}
-   command=${command//$_em2/$_error_c2}
-   command=${command//$_em1/$_error_c1}
-   command=${command//$_em0/$_error_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_error_c0$_error_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_error_c3}
-      text=${text//$_em2/$_error_c2}
-      text=${text//$_em1/$_error_c1}
-      text=${text//$_em0/$_error_c0}
-      printf '%s\n' "$_error_c1$_error_bg $command$_error_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_error_c3}
+   text=${text//$_em2/$_error_c2}
+   text=${text//$_em1/$_error_c1}
+   text=${text//$_em0/$_error_c0}
+   printf '%b' "$_error_c0$_error_bg$text$_ansi_off"
 }
 
 function ___print_error_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_errorbg_c3}
-   command=${command//$_em2/$_errorbg_c2}
-   command=${command//$_em1/$_errorbg_c1}
-   command=${command//$_em0/$_errorbg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_errorbg_c0$_errorbg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_errorbg_c3}
-      text=${text//$_em2/$_errorbg_c2}
-      text=${text//$_em1/$_errorbg_c1}
-      text=${text//$_em0/$_errorbg_c0}
-      printf '%s\n' "$_errorbg_c1$_errorbg_bg $command$_errorbg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_errorbg_c3}
+   text=${text//$_em2/$_errorbg_c2}
+   text=${text//$_em1/$_errorbg_c1}
+   text=${text//$_em0/$_errorbg_c0}
+   printf '%b' "$_errorbg_c0$_errorbg_bg$text$_ansi_off"
 }
 
-# function ___print_disabled (command, [text])
-# function ___print_disabled_bg (command, [text])
+# function ___print_disabled (text)
+# function ___print_disabled_bg (text)
 # Prints a disabled (or less important) message.
 function ___print_disabled ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_disabled_c3}
-   command=${command//$_em2/$_disabled_c2}
-   command=${command//$_em1/$_disabled_c1}
-   command=${command//$_em0/$_disabled_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_disabled_c0$_disabled_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_disabled_c3}
-      text=${text//$_em2/$_disabled_c2}
-      text=${text//$_em1/$_disabled_c1}
-      text=${text//$_em0/$_disabled_c0}
-      printf '%s\n' "$_disabled_c1$_disabled_bg $command$_disabled_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_disabled_c3}
+   text=${text//$_em2/$_disabled_c2}
+   text=${text//$_em1/$_disabled_c1}
+   text=${text//$_em0/$_disabled_c0}
+   printf '%b' "$_disabled_c0$_disabled_bg$text$_ansi_off"
 }
 
 function ___print_disabled_bg ()
 {
-   local command="$1"
-   local text="$2"
+   local text="$1"
 
-   command=${command//$_em3/$_disabledbg_c3}
-   command=${command//$_em2/$_disabledbg_c2}
-   command=${command//$_em1/$_disabledbg_c1}
-   command=${command//$_em0/$_disabledbg_c0}
-
-   if [ "$text" = "" ]; then
-      printf '%s\n' "$_disabledbg_c0$_disabledbg_bg $command $_ansi_off"
-   else
-      text=${text//$_em3/$_disabledbg_c3}
-      text=${text//$_em2/$_disabledbg_c2}
-      text=${text//$_em1/$_disabledbg_c1}
-      text=${text//$_em0/$_disabledbg_c0}
-      printf '%s\n' "$_disabledbg_c1$_disabledbg_bg $command$_disabledbg_c0: $text $_ansi_off"
-   fi
+   text=${text//$_em3/$_disabledbg_c3}
+   text=${text//$_em2/$_disabledbg_c2}
+   text=${text//$_em1/$_disabledbg_c1}
+   text=${text//$_em0/$_disabledbg_c0}
+   printf '%b' "$_disabledbg_c0$_disabledbg_bg$text$_ansi_off"
 }
 
 # function ___print_url (url, [text], [color])
@@ -477,7 +400,7 @@ function ___print_centered_fw ()
    msg=${msg//$_em0/$c_0}
 
    # echo -e "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
-   printf '%s\n' "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
+   printf '%s' "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
 }
 
 # function ___print_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
@@ -515,15 +438,17 @@ function ___print_fw ()
    msg=${msg//$_em1/$c_1}
    msg=${msg//$_em0/$c_0}
 
-   printf '%s\n' "$c_bg$c_0$msg$filler$_ansi_off"
+   printf '%b' "$c_bg$c_0$msg$filler$_ansi_off"
 }
 
-function ___cmd_descr ()
+function ___command_usage ()
 {
-   printf ' %s - %s\n' "$_ansi_bold$1$_ansi_off" "$2$_ansi_off"
-}
+   local command=$1
+   local usage=$2
+   local description=$3
 
-function ___cmd_usage ()
-{
-   printf ' Usage: %s\n' "$_ansi_black$_ansi_bg_white $1 $_ansi_off"
+   if [ "$description" != "" ]; then
+      printf '%s - %s\n\n' "$_ansi_bold$command$_ansi_off" "$description$_ansi_off"
+   fi
+   printf '%s%s%s: %s\n\n' "$_ansi_underline" "Usage" "$_ansi_underline_off"   "$_ansi_black$_ansi_bg_white $command $usage $_ansi_off"
 }

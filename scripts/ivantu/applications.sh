@@ -30,11 +30,11 @@ function setup_eza ()
 
       if [ $var_confirmed -gt 0 ]; then
          local dir="$HOME/.config/eza"
-         ___print_info "Copying <1>eza theme<0>..."
+         ___print_info "Copying <1>eza theme<0>...\n"
          mkdir -p $dir
          copy_file 0 $eza_dir/theme.yml $dir
       else
-         ___print_info "$skipping_"
+         ___print_info "$skipping_\n"
       fi
    fi
 
@@ -50,14 +50,14 @@ function setup_eza ()
          fi
 
          if [ $var_confirmed -gt 0 ]; then
-            ___print_info "Installing <1>Nerd fonts<0>..."
+            ___print_info "Installing <1>Nerd fonts<0>...\n"
             7z x "$eza_dir/nerd-fonts.7z" -y "-o$dir" | sed 's/^/  7z: /'
          else
-            ___print_info "$skipping_"
+            ___print_info "$skipping_\n"
          fi
       fi
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -79,7 +79,7 @@ function setup_ptyxis ()
 
       if [ $var_confirmed -gt 0 ]; then
          local dir="$HOME/.local/share/org.gnome.Ptyxis/palettes"
-         ___print_info "Copying <1>Ptyxis theme<0>..."
+         ___print_info "Copying <1>Ptyxis theme<0>...\n"
          mkdir -p $dir
          copy_file 0 $ptyxis_dir/ivan-llanas.palette $dir
          copy_file 0 $ptyxis_dir/ivantu.palette $dir
@@ -89,10 +89,10 @@ function setup_ptyxis ()
          dconf load /org/gnome/Ptyxis/ < $filename | sed 's/^/  dconf: /'
          #dconf write /org/gnome/Ptyxis/Profiles/eaac8e4e95a45ba0ede574da695104cf/opacity 0.85
       else
-         ___print_info "$skipping_"
+         ___print_info "$skipping_\n"
       fi
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -108,12 +108,12 @@ function setup_terminal_profiles ()
       if [ ! -f "$filename" ]; then
          not_found_message "$filename"
       else
-         ___print_info "Importing profiles ($theme_color$theme_name<0>)..."
+         ___print_info "Importing profiles ($theme_color$theme_name<0>)...\n"
          local profile=${THEME_PROFILES[$theme_index]}
          # dconf dump /org/gnome/terminal/legacy/profiles:/ > gnome-terminal-profiles.dconf
          if [ "$profile" == "" ]; then
             local i=0
-            ___print_warning "No themed profile for $theme_color$theme_name<0>. Assigning ${THEME_COLORS[$i]}${THEME_NAMES[$i]}<0>'s..."
+            ___print_warning "No themed profile for $theme_color$theme_name<0>. Assigning ${THEME_COLORS[$i]}${THEME_NAMES[$i]}<0>'s...\n"
             profile=${THEME_PROFILES[$i]}
          fi
          # sed -i 's/default\s\{0,\}=.*/default='\'$profile\'/ $filename
@@ -121,9 +121,9 @@ function setup_terminal_profiles ()
          dconf write /org/gnome/terminal/legacy/profiles:/default "\"$profile\"" | sed 's/^/  dconf: /'
       fi
    else
-      ___print_info "$skipping_"
+      ___print_info "$skipping_\n"
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -144,7 +144,7 @@ function setup_conky ()
          local conky_dir="$_applications_dir/conky"
          local text="Install a single [<1>1<0>] monitor Conky widget or a [<1>3<0>] monitors Conky widget [<1>1<0>/<1>3<0>]?"
          if [ $var_cfg_always_yes -gt 0 ]; then
-            ___print_info "$text <1>1<0>"
+            ___print_info "$text <1>1<0>\n"
             var_answer=1
          else
             read_answer "$text"
@@ -163,26 +163,26 @@ function setup_conky ()
                   _create_conky_autorun "$var_selected_filename"
                   ;;
 
-                  *) ___print_error "Invalid option \"<1>$var_answer<0>\". $skipping_"
-                  CR
+                  *) ___print_error "Invalid option \"<1>$var_answer<0>\". $skipping_\n"
+                  ___cr
                   return
                   ;;
             esac
 
             confirm 1 "Launch the <1>Conky widget<0> now"
             if [ $var_confirmed -gt 0 ]; then
-                  ___print_info "Launching the <1>Conky widget<0>..."
+                  ___print_info "Launching the <1>Conky widget<0>...\n"
                   bash "$var_selected_filename/start.sh" | sed 's/^/  bash: /'
             fi
 
          else
-            ___print_error "Invalid option \"<1>$var_answer<0>\". $skipping_"
+            ___print_error "Invalid option \"<1>$var_answer<0>\". $skipping_\n"
          fi
       fi
    else
       log 0 "<1>Conky<0> not installed."
    fi
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -209,7 +209,7 @@ function _create_conky_autorun
 
    local widget_fonts_dir="$conky_script_dir/fonts"
    if [ -d "$widget_fonts_dir" ]; then
-      ___print_info "Installing fonts..."
+      ___print_info "Installing fonts...\n"
       local local_fonts_dir="$HOME/.local/share/fonts"
       mkdir -p "$local_fonts_dir"
       copy_dir 0 "$widget_fonts_dir" "$local_fonts_dir"
@@ -229,21 +229,21 @@ function setup_nautilus ()
    if [ $var_confirmed -gt 0 ]; then
       need_reset=1
 
-      ___print_info "Setting Icons size..."
+      ___print_info "Setting Icons size...\n"
       # gsettings set org.gnome.nautilus.icon-view default-zoom-level 'medium' | sed 's/^/  gs: /'
       gsettings set org.gnome.nautilus.icon-view default-zoom-level 'large' | sed 's/^/  gs: /'
 
-      ___print_info "Adding Size row..."
+      ___print_info "Adding Size row...\n"
       gsettings set org.gnome.nautilus.icon-view captions "['size']" | sed 's/^/  gs: /'
       # gsettings set org.gnome.nautilus.icon-view captions "['size', 'date_modified']"
       # More alternative text attributes include 'type', 'owner', 'group', 'permissions', and 'mime_type'.
 
-      ___print_info "Disabling Recent files..."
+      ___print_info "Disabling Recent files...\n"
       gsettings set org.gnome.desktop.privacy remember-recent-files false | sed 's/^/  gs: /'
 
       local filename="$HOME/.config/gtk-3.0/settings.ini"
       if [ ! -f "$filename" ]; then
-         ___print_info "Hiding Recent files entry..."
+         ___print_info "Hiding Recent files entry...\n"
          echo "[Settings]" > "$filename"
          echo "gtk-recent-files-max-age=0" >> "$filename"
          echo "gtk-recent-files-enabled=FALSE" >> "$filename"
@@ -265,12 +265,11 @@ function setup_nautilus ()
       fi
 
       if [ $need_reset -gt 0 ]; then
-         ___print_info "Resetting Nautilus..."
+         ___print_info "Resetting Nautilus...\n"
          nautilus -q
       fi
    fi
-
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -284,7 +283,7 @@ function setup_bline ()
    print_title "$var_current_category" "<1>$module<0>"
 
    if command -v bline 2>&1; then
-      ___print_info "Module <1>$module<0> already installed. $skipping_"
+      ___print_info "Module <1>$module<0> already installed. $skipping_\n"
    else
 
       if command -v make >/dev/null 2>&1 && command -v gcc >/dev/null 2>&1; then
@@ -294,21 +293,22 @@ function setup_bline ()
 
             cd "$bline_dir"
             cd src
-            ___print_info "Building module <1>$module<0>..."
+            ___print_info "Building module <1>$module<0>...\n"
             make build
             if [[ $? -eq 0 ]]; then
                log 2 "Copying <1>bline<0> to <1>/usr/bin<0>..."
                copy_file 1 bline /usr/bin
             else
-               ___print_error_bg "Error building module <1>$module<0>."
+               ___print_error_bg " Error building module <1>$module<0>. "
+               ___cr
             fi
          fi
       else
-         ___print_info "<1>gcc<0> or <1>make<0> not available. $skipping_"
+         ___print_info "<1>gcc<0> or <1>make<0> not available. $skipping_\n"
       fi
    fi
    cd "$_root_dir"
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -325,7 +325,7 @@ function setup_gse_gdm_extension ()
    if [ -d "$module_dir" ]; then
 
       if [ -d "$installed_module_dir" ]; then
-         ___print_info "Module <1>$module<0> already installed. $skipping_"
+         ___print_info "Module <1>$module<0> already installed. $skipping_\n"
       else
 
          confirm 0 "Install module <1>$module<0>"
@@ -335,13 +335,14 @@ function setup_gse_gdm_extension ()
             sudo ./install.sh
 
          else
-            ___print_info "$skipping_"
+            ___print_info "$skipping_\n"
          fi
 
       fi
 
    else
-      ___print_error_bg "Module <1>$module<0> not found."
+      ___print_error_bg " Module <1>$module<0> not found. "
+      ___cr
    fi
-   CR
+   ___cr
 }

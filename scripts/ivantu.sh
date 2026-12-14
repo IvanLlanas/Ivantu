@@ -171,21 +171,23 @@ function show_warning_message ()
 
    clear
 #  ___print_centered_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
-   CR
+   ___cr
    ___print_centered_fw "  _____                _             " " " "" $_ansi_lwhite
    ___print_centered_fw " |_   _|              | |            " " " "" $_ansi_lwhite
    ___print_centered_fw "   | |_   ____ _ _ __ | |_ _   _     " " " "" $_ansi_lyellow
    ___print_centered_fw "   | \ \ / / _\` | '_ \| __| | | |    " " " "" $_ansi_lyellow
    ___print_centered_fw "  _| |\ V / (_| | | | | |_| |_| |    " " " "" $_ansi_yellow
    ___print_centered_fw " |_____\_/ \__,_|_| |_|\__|\__,_| <1>$cons_lit_product_version" " " "" $_ansi_yellow $_ansi_lwhite
-   CR
+   ___cr
+   ___cr
    ___print_centered_fw "" "-" $_ansi_bg_yellow $_ansi_black $_ansi_red
    ___print_fw "  This script configures some of MY preferences and configurations for an    " " " $_ansi_bg_yellow $_ansi_black $_ansi_red
    ___print_fw "  <1>Ubuntu<0> system with a <1>GNOME 46+<0> desktop.                                    " " " $_ansi_bg_yellow $_ansi_black $_ansi_red
    ___print_fw "" " " $_ansi_bg_yellow $_ansi_black $_ansi_red
    ___print_fw "  Do not run this unless you are me or you are sure you want these changes.  " " " $_ansi_bg_yellow $_ansi_black $_ansi_red
    ___print_centered_fw "" "-" $_ansi_bg_yellow $_ansi_black $_ansi_red
-   CR
+   ___cr
+   ___cr
    check_required_packages
    detect_monitors_data
 
@@ -193,15 +195,15 @@ function show_warning_message ()
    if [ $var_confirmed -gt 0 ]; then
       :
    else
-      quit "Cancelled"
-      CR
+      quit "Cancelled."
    fi
 }
 
 # ------------------------------------------------------------------------------
 function warning_required_package ()
 {
-   local binary=$1
+
+local binary=$1
    local package=$2
    local critical=$3
    local additional_message=$4
@@ -216,9 +218,10 @@ function warning_required_package ()
    if [ $installed = 0 ]; then
       local big_message="WARNING: <1>$package<0> is not installed."$additional_message
       if [ $critical -gt 0 ]; then
-         ___print_error_bg "$big_message"
+         ___print_error_bg " $big_message "
+         ___cr
       else
-         ___print_warning $big_message
+         ___print_warning "$big_message\n"
       fi
    else
       log 2 "Package \"<1>$package<0>\" already installed."
@@ -235,7 +238,7 @@ function check_required_packages ()
    warning_required_package make make 0
    warning_required_package gcc gcc 0
    warning_required_package 7z 7zip 1 "7zip IS required. You must install it first."
-   CR
+   ___cr
 }
 
 # ------------------------------------------------------------------------------
@@ -387,34 +390,35 @@ function do_updates ()
 function check_logout_warning ()
 {
    if [ $var_logout -gt 0 ]; then
-      ___print_warning_bg "WARNING: You should log out to apply some pending changes."
-      CR
+      ___print_warning_bg " WARNING: You should log out to apply some pending changes. "
+      ___cr
+      ___cr
    fi
 }
 
 # ------------------------------------------------------------------------------
 function show_main_menu ()
 {
-   CR
+   ___cr
    set_menu_colors
    print_title "Main Menu"
 
    if [ -z $theme_name ] || [ $theme_name = "" ]; then
-      ___print_info "No theme selected."
+      ___print_info "No theme selected.\n"
    else
-      ___print_info "Current theme: [$theme_color$theme_name<0>]"
+      ___print_info "Current theme: [$theme_color$theme_name<0>]\n"
    fi
-   CR
+   ___cr
 
    check_logout_warning
 
-   ___print_info "   "$_o_option"1<0> - System Configuration"
-   ___print_info "   "$_o_option"2<0> - GUI-System Configuration"
-   ___print_info "   "$_o_option"3<0> - GUI-Desktop Configuration"
-   ___print_info "   "$_o_option"4<0> - Icons replacement"
-   ___print_info "   "$_o_option"5<0> - Applications Configuration"
-   ___print_info "   "$_o_option"6<0> - Icon updates"
-   ___print_info "   "$_o_skip"X<0> - Exit"
+   ___print_info $_indent1$_o_option"1<0> - System Configuration\n"
+   ___print_info $_indent1$_o_option"2<0> - GUI-System Configuration\n"
+   ___print_info $_indent1$_o_option"3<0> - GUI-Desktop Configuration\n"
+   ___print_info $_indent1$_o_option"4<0> - Icons replacement\n"
+   ___print_info $_indent1$_o_option"5<0> - Applications Configuration\n"
+   ___print_info $_indent1$_o_option"6<0> - Icon updates\n"
+   ___print_info $_indent1$_o_skip"X<0> - Exit\n"
 }
 
 # ------------------------------------------------------------------------------
@@ -425,11 +429,12 @@ function parse_parameters ()
    for i in "$@"; do
       case $i in
          -h|--help)
-            CR
-            ___print_info_bg "[ <1>$cons_lit_product_name<0> <2>$cons_lit_product_version<0> (<3>$cons_lit_product_date<0>) ]"
-            CR
+            ___cr
+            ___print_info_bg " [ <1>$cons_lit_product_name<0> <2>$cons_lit_product_version<0> (<3>$cons_lit_product_date<0>) ] "
+            ___cr
+            ___cr
             _print_usage
-            CR
+            ___cr
             exit 0
             ;;
 
@@ -548,10 +553,9 @@ function no_root ()
 #  fi
 
    if [[ $EUID -eq 0 ]]; then
-      local filename="$0"
-      filename="${filename##*/}"
-      quit "<2>$filename<0>: This script <1>MUST NOT<0> be run as <1>root<0>."
-     ___print_error_bg ""
+     local filename="$0"
+     filename="${filename##*/}"
+     quit "<1>$filename<0>: This script <2>MUST NOT<0> be run as <2>root<0>."
      exit 1
    fi
 }
@@ -576,7 +580,7 @@ function main ()
    while [ $loop -gt 0 ] ; do
       show_main_menu
 
-      CR
+      ___cr
       if [ $var_cfg_all_modules -gt 0 ]; then
          let "current_all_modules=current_all_modules+1"
          var_answer=$current_all_modules
@@ -584,13 +588,13 @@ function main ()
             loop=0
          fi
       elif [ $var_cfg_module -gt 0 ]; then
-         ___print_info "Select option: <1>$var_cfg_module<0>"
+         ___print_info "Select option: <1>$var_cfg_module<0>\n"
          var_answer=$var_cfg_module
          loop=0
       else
          read_answer "Select option: "
       fi
-      CR
+      ___cr
 
       case $var_answer in
        "x")    loop=0;;
@@ -600,12 +604,13 @@ function main ()
        "4")    do_icons_configuration;;
        "5")    do_applications_configuration;;
        "6")    do_updates;;
-         *)    ___print_error "Invalid option <1>$var_answer<0>.";;
+         *)    ___print_error "Invalid option <1>$var_answer<0>.\n";;
       esac
    done
    check_logout_warning
-   ___print_warning_bg "<1>$cons_lit_product_name<0> finished."
-   CR
+   ___print_warning_bg " <1>$cons_lit_product_name<0> finished. "
+   ___cr
+   ___cr
    exit
 }
 

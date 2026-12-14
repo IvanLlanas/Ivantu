@@ -1,25 +1,14 @@
 #!/bin/bash
 # ----------------------------------------------------------------------
-# SHPacker 1.4 - Ivan llanas - 2026/11/29
+# SHPacker 1.5 - Ivan llanas - 2026/12/13
 # ----------------------------------------------------------------------
 source $IVANTU_SCRIPTS_DIR/conio.sh
 
 # Internal constats - Do not touch -------------------------------------
-_current_full_version=1.3
-# _current_version must change when protocol changes and makes old
+_current_full_version=1.5
+# _current_version must change ONLY when changes make old
 # scripts incompatible.
 _current_version=1
-_bold1='<b>'
-_bold0='</b>'
-
-_fg_bold='\e[1m'
-_fg_yellow='\e[1;33m'
-_fg_white='\e[1;37m'
-_bg_red='\e[41m'
-_bg_blue2='\e[44m'
-_nocolor='\e[0m'
-_info2='\e[0;37;40m'
-# ----------------------------------------------------------------------
 
 # ----------------------------------------------------------------------
 function get_current_time ()
@@ -66,7 +55,7 @@ function check_packer ()
       archive_par_recursive=-r
       archive_par_volume=-v2000000000b
    else
-      ___print_error "Invalid packer identifier: <1>$packer</0>"
+      ___print_error "Invalid packer identifier: <1>$packer</0>\n"
       exit
    fi
 }
@@ -76,7 +65,7 @@ archive_user_sufix="$1"
 function go ()
 {
    if [ $version -ne $_current_version ]; then
-      ___print_error "Invalid script version (current version is <1>$version</0> and current version is <1>$_current_version</0>)!"
+      ___print_error "Invalid script version (current version is <1>$version</0> and current version is <1>$_current_version</0>)!\n"
       return
    fi
 
@@ -87,7 +76,7 @@ function go ()
 
    final_directory=$(realpath "$final_directory")
    if [ ! -d "$final_directory" ]; then
-      ___print_error "Final directory (<1>$final_directory</0>) not found!"
+      ___print_error "Final directory (<1>$final_directory</0>) not found!\n"
       return
    fi
 
@@ -95,7 +84,7 @@ function go ()
 
    if [ "$temp_directory" != "" ]; then
       if [ ! -d "$temp_directory" ]; then
-         ___print_error "Temporary directory (<1>$temp_directory</0>) not found!"
+         ___print_error "Temporary directory (<1>$temp_directory</0>) not found!\n"
          return
       fi
       move=true
@@ -107,7 +96,7 @@ function go ()
       0) archive_date="";;
       1) archive_date="."$(date '+%Y-%m-%d');;
       2) archive_date="."$(date '+%Y-%m-%d__%H-%M-%S');;
-      *) ___print_error "Invalid (<1>timestamp_format</0>): \"$timestamp_format\"!"
+      *) ___print_error "Invalid (<1>timestamp_format</0>): \"$timestamp_format\"!\n"
          return
          ;;
    esac
@@ -132,8 +121,9 @@ function go ()
 
    # Compressing
    local time0=$(get_current_time)
-   ___print_info_bg "Compressing \"<1>$pack_name<0>\" - $archive_date..."
-   ___print_info "> $packer $packer_command $packer_options $archive_file_type $rpar $vpar \"$archive_fullfilename\" $source_files $file_exceptions"
+   ___print_info_bg " Compressing \"<1>$pack_name<0>\" - $archive_date... "
+   ___cr
+   ___print_info "> $packer $packer_command $packer_options $archive_file_type $rpar $vpar \"$archive_fullfilename\" $source_files $file_exceptions\n"
    $packer $packer_command $packer_options $archive_file_type $rpar $vpar "$archive_fullfilename" "$source_files" $file_exceptions
 
    # Moving
@@ -144,21 +134,23 @@ function go ()
       fi
 
       local time1=$(get_current_time)
-      ___print_info_bg "Moving to <1>$final_directory</0>..."
+      ___print_info_bg " Moving to <1>$final_directory</0>... "
+      ___cr
       mv -v $option $archive_fullfilename.* "$final_directory"
       sleep 1
    fi
 
    # Finishing
    local time2=$(get_current_time)
-   ___print_info_bg "Done."
+   ___print_info_bg " Done. "
+   ___cr
    echo
    if $move ; then
-      ___print_info " Compress: "$(time_to_string $(($time1-$time0)))
-      ___print_info "     Move: "$(time_to_string $(($time2-$time1)))
-      ___print_info "    Total: <1>"$(time_to_string $(($time2-$time0)))"<0>"
+      ___print_info " Compress: "$(time_to_string $(($time1-$time0)))"\n"
+      ___print_info "     Move: "$(time_to_string $(($time2-$time1)))"\n"
+      ___print_info "    Total: <1>"$(time_to_string $(($time2-$time0)))"<0>\n"
    else
-      ___print_info " Elapsed time: <1>"$(time_to_string $(($time2-$time0)))"<0>"
+      ___print_info " Elapsed time: <1>"$(time_to_string $(($time2-$time0)))"<0>\n"
    fi
    echo
 }
@@ -212,6 +204,7 @@ recursive=true
 # Ask before overwritting a file on moving the archive to the final directory?
 confirm_overwrite=true
 
-
+# And finally call the main function:
+# go
 
 # ------8<------8<------8<------8<------8<------8<------8<------8<------
