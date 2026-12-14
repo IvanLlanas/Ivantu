@@ -202,17 +202,17 @@ function show_warning_message ()
 # ------------------------------------------------------------------------------
 function warning_required_package ()
 {
-
-local binary=$1
+   local binary=$1
    local package=$2
-   local critical=$3
-   local additional_message=$4
+   local flatpak_package=$3
+   local critical=$4
+   local additional_message=$5
    local installed=0
 
    if command -v "$binary" >/dev/null 2>&1 ; then
       installed=1
    else
-      installed=$(is_package_installed $package)
+      installed=$(is_package_installed "$package" "$flatpak_package")
    fi
 
    if [ $installed = 0 ]; then
@@ -231,13 +231,13 @@ local binary=$1
 # ------------------------------------------------------------------------------
 function check_required_packages ()
 {
-   warning_required_package fastfetch fastfetch 0
-   warning_required_package eza eza 0
-   warning_required_package conky conky-all 0
-   warning_required_package extension-manager gnome-shell-extension-manager 0
-   warning_required_package make make 0
-   warning_required_package gcc gcc 0
-   warning_required_package 7z 7zip 1 "7zip IS required. You must install it first."
+   warning_required_package fastfetch         fastfetch                     ""                                 0
+   warning_required_package eza               eza                           ""                                 0
+   warning_required_package conky             conky-all                     ""                                 0
+   warning_required_package extension-manager gnome-shell-extension-manager "com.mattjakeman.ExtensionManager" 0
+   warning_required_package make              make                          ""                                 0
+   warning_required_package gcc               gcc                           ""                                 0
+   warning_required_package 7z                7zip                          ""                                 1 "7zip IS required. You must install it first."
    ___cr
 }
 

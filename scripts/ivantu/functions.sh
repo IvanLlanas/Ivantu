@@ -10,7 +10,7 @@
 # function not_found_message (filename)
 # function read_answer (question_text)
 # function confirm (default, msg)
-# function is_package_installed (package_name)
+# function is_package_installed (package_name, [flatpak_package_name])
 # function check_and_install_optional_package (binary, package_name, default=1)
 # function choose_theme (force)
 # function select_available_filename (check_dirs, dir, sufix)
@@ -192,7 +192,7 @@ function confirm ()
 }
 
 # ------------------------------------------------------------------------------
-# function is_package_installed (package_name)
+# function is_package_installed (package_name, [flatpak_package_name])
 # Returns 1 if package_name is installed, 0 otherwise.
 # ------------------------------------------------------------------------------
 function is_package_installed ()
@@ -203,10 +203,21 @@ function is_package_installed ()
    if [ "$installed" != "" ]; then
       # installed
       echo 1
-   else
-      # not installed
-      echo 0
+      return
+
+   elif [ "$flatpak_package_name" == "" ]; then
+
+      if command -v flatpak &>/dev/null ; then
+         local n=$(flatpak list | grep -i "$flatpak_package_name" | wc -l)
+         if [[ "$n" -gt 1 ]]; then
+            # installed
+            echo 1
+            return
+         fi
+      fi
    fi
+   # not installed
+   echo 0
 }
 
 # ------------------------------------------------------------------------------
