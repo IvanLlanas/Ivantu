@@ -60,6 +60,11 @@ function setup_startup_configuration_files ()
       copy_file 0 $_conf_dir/bashrc ~/.bashrc
       ___print_info "Copying <1>~/.bash_aliases<0>...\n"
       copy_file 0 $_conf_dir/bash_aliases ~/.bash_aliases
+      ___print_info "Patching <1>~/.bash_aliases<0>...\n"
+         local directory=$(realpath "$IVANTU_SCRIPTS_DIR/..")
+         # Replace / with \/
+         directory=${directory//\//\\\/}
+         sudo sed -i 's/export IVANTU_DIR\s\{0,\}=.*/export IVANTU_DIR=\"'"$directory"'\"/' ~/.bash_aliases
       ___print_info "Copying <1>~/.nanorc<0>...\n"
       copy_file 0 $_conf_dir/nanorc ~/.nanorc
       ___print_info "Copying <1>/root/.nanorc<0>...\n"

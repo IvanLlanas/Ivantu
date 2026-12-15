@@ -26,7 +26,7 @@ function log ()
    local level=$1
    local text="$2"
    if [ $var_cfg_verbose -ge $level ]; then
-      ___print_info "$text"
+      ___print_info "$text\n"
    fi
 }
 
@@ -105,6 +105,7 @@ function print_title ()
    text=" [ $text ]"
 
    ___print_fw "$text" " " "$_title_bg" "$_title_c1" "$_title_c2" "$_title_c3" "$_title_c4"
+   ___cr
    ___cr
 }
 
@@ -293,7 +294,7 @@ function choose_theme ()
          let "id=i+1"
          name=${THEME_NAMES[$i]}
          color=${THEME_COLORS[$i]}
-         ___print "   $_o_option$id - $color$name\n"
+         ___print_info "   $_o_option$id - $color$name\n"
       done
 
       ___cr
@@ -312,7 +313,7 @@ function choose_theme ()
       else
          quit "Invalid option"
       fi
-      ___print_info "$theme_color$theme_name<0> theme selected.\n"
+      ___print_info " $theme_color$theme_name<0> theme selected.\n"
       ___cr
    fi
 }
@@ -374,13 +375,15 @@ function select_available_filename ()
 
    # Print the menu.
    if [ $default_is_enabled -gt 0 ]; then
-      ___print "   $_o_default"0"$_ansi_off - $theme_color$theme_name"$_ansi_off
+      ___print_info "   $_o_default"0"$_ansi_off - $theme_color$theme_name"$_ansi_off
+      ___cr
       ___cr
       answers="/$_o_default"0$_ansi_off$answers
    fi
    answers="$_o_skip"N"<0>"o$answers
 
-   ___print "$menu"
+   ___print_info "$menu"
+   ___cr
 
    # $answers contains all real available answers
    ___cr

@@ -7,12 +7,10 @@
 # ----------------------------------------------------------------------
 
 _ilas_name='Ivan Llanas Aliases System'
-_ilas_version='2.14'
-_ilas_build=180
+_ilas_version='3.0'
+_ilas_build=182
 
 # Environment vars -----------------------------------------------------
-# export LC_ALL="C" # Breaks unicode characters with real ls but it's ok
-                    # with eza! Does not let the prompt type accents!!!
 
 # Allows the ** wildcard to match files and directories recursively through multiple directory levels.
 shopt -s globstar
@@ -22,468 +20,10 @@ shopt -s autocd
 shopt -s cdspell
 
 # Required to find global scripts and theme resources.
+# sudo sed -i 's/export IVANTU_DIR\s\{0,\}=.*/export IVANTU_DIR=\"'"$directory"'\"/' $filename
 export IVANTU_DIR="$HOME/Projects/Ivantu"
 export IVANTU_SCRIPTS_DIR="$IVANTU_DIR/scripts"
-
-# conio.sh should be available in IVANTU_SCRIPTS_DIR, but this directory may not
-# exist so conio.sh is included here:
-# [conio.sh]------------8<------------8<------------8<------------8<------------8<------------8<------------8<------------
-# --------------------------------------------------------------------------------
-# conio.sh - Console Input/Output routines
-# Version 2.0 (2026/12/13)
-# --------------------------------------------------------------------------------
-# function ___trim (text)
-# function ___get_current_time ()
-# function ___datetime_to_string (date, [format])
-
-# function ___cr ()
-# function ___print (text)
-# function ___print_info (text)
-# function ___print_info_bg (text)
-# function ___print_warning (text)
-# function ___print_warning_bg (text)
-# function ___print_error (text)
-# function ___print_error_bg (text)
-# function ___print_disabled (text)
-# function ___print_disabled_bg (text)
-# function ___print_url (url, [text], [color])
-# function ___print_centered_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
-# function ___print_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
-
-# function ___command_usage (command, usage, [description])
-
-# --------------------------------------------------------------------------------
-#pragma once
-
-_indent1="   "
-_indent2="$_indent1$_indent1"
-_indent3="$_indent1$_indent2"
-_indent4="$_indent1$_indent3"
-
-# ANSI colors ----------------------------------------------------------
-
-_ansi_off=$'\e[0m'
-_ansi_bold=$'\e[1m'
-_ansi_underline=$'\e[4m'
-_ansi_underline_off=$'\e[24m'
-
-_ansi_default=$'\e[39m'
-_ansi_bg_default=$'\e[49m'
-
-_ansi_black=$'\e[30m'
-_ansi_red=$'\e[31m'
-_ansi_green=$'\e[32m'
-_ansi_yellow=$'\e[33m'
-_ansi_blue=$'\e[34m'
-_ansi_magenta=$'\e[35m'
-_ansi_cyan=$'\e[36m'
-_ansi_white=$'\e[37m'
-
-_ansi_lblack=$'\e[90m'
-_ansi_lred=$'\e[91m'
-_ansi_lgreen=$'\e[92m'
-_ansi_lyellow=$'\e[93m'
-_ansi_lblue=$'\e[94m'
-_ansi_lmagenta=$'\e[95m'
-_ansi_lcyan=$'\e[96m'
-_ansi_lwhite=$'\e[97m'
-
-_ansi_bg_black=$'\e[40m'
-_ansi_bg_red=$'\e[41m'
-_ansi_bg_green=$'\e[42m'
-_ansi_bg_yellow=$'\e[43m'
-_ansi_bg_blue=$'\e[44m'
-_ansi_bg_magenta=$'\e[45m'
-_ansi_bg_cyan=$'\e[46m'
-_ansi_bg_white=$'\e[47m'
-
-_ansi_bg_lblack=$'\e[100m'
-_ansi_bg_lred=$'\e[101m'
-_ansi_bg_lgreen=$'\e[102m'
-_ansi_bg_lyellow=$'\e[103m'
-_ansi_bg_lblue=$'\e[104m'
-_ansi_bg_lmagenta=$'\e[105m'
-_ansi_bg_lcyan=$'\e[106m'
-_ansi_bg_lwhite=$'\e[107m'
-
-# Emphasis -------------------------------------------------------------
-_em0='<0>'
-_em1='<1>'
-_em2='<2>'
-_em3='<3>'
-
-# Brackets -------------------------------------------------------------
-# Canviar per brak_a1 brak_b1
-_quote1='<'
-_quote2='>'
-_quotel1='['
-_quotel2=']'
-
-# ___print_info colors -------------------------------------------------
-_info_c0=$_ansi_lwhite
-_info_c1=$_ansi_lyellow
-_info_c2=$_ansi_lcyan
-_info_c3=$_ansi_lgreen
-_info_bg=$_ansi_bg_default
-
-# ___print_info_bg colors ----------------------------------------------
-_infobg_c0=$_ansi_lwhite
-_infobg_c1=$_ansi_lcyan
-_infobg_c2=$_ansi_lyellow
-_infobg_c3=$_ansi_lgreen
-_infobg_bg=$_ansi_bg_blue
-
-# ___print_warning colors ----------------------------------------------
-_warning_c0=$_ansi_lyellow
-_warning_c1=$_ansi_lwhite
-_warning_c2=$_ansi_lcyan
-_warning_c3=$_ansi_lgreen
-_warning_bg=$_ansi_bg_default
-
-# ___print_warning_bg colors -------------------------------------------
-_warningbg_c0=$_ansi_black
-_warningbg_c1=$_ansi_red
-_warningbg_c2=$_ansi_blue
-_warningbg_c3=$_ansi_green
-_warningbg_bg=$_ansi_bg_lyellow
-
-# ___print_error colors ------------------------------------------------
-_error_c0=$_ansi_lred
-_error_c1=$_ansi_lyellow
-_error_c2=$_ansi_lcyan
-_error_c3=$_ansi_lgreen
-_error_bg=$_ansi_bg_default
-
-# ___print_error_bg colors ---------------------------------------------
-_errorbg_c0=$_ansi_lwhite
-_errorbg_c1=$_ansi_lyellow
-_errorbg_c2=$_ansi_lcyan
-_errorbg_c3=$_ansi_lgreen
-_errorbg_bg=$_ansi_bg_red
-
-# ___print_disabled colors ---------------------------------------------
-_disabled_c0=$_ansi_lblack
-_disabled_c1=$_ansi_yellow
-_disabled_c2=$_ansi_white
-_disabled_c3=$_ansi_white
-_disabled_bg=$_ansi_bg_default
-
-# ___print_disabled_bg colors ------------------------------------------
-_disabledbg_c0=$_ansi_lwhite
-_disabledbg_c1=$_ansi_lyellow
-_disabledbg_c2=$_ansi_lcyan
-_disabledbg_c3=$_ansi_lgreen
-_disabledbg_bg=$_ansi_bg_green
-
-# Date and time formats ------------------------------------------------
-_date_format_filename='%Y-%m-%d'
-_datetime_format_filename=$_date_format_filename'__%H-%M-%S'
-_date_format_screen='%Y/%m/%d'
-_datetime_format_screen="$_date_format_screen %H:%M:%S"
-_datetime_format_default="$_datetime_format_screen"
-
-# String functions -----------------------------------------------------
-
-# function ___trim (text)
-# Removes leading and trailing spaces (and blanks) from string.
-function ___trim ()
-{
-    # Changes in bash option will remain only locally.
-    local -
-    local s="$1"
-
-    # Preserve the previous shell options
-    shopt -s extglob
-
-    # Trim leading whitespaces
-    s="${s##+([[:space:]])}"
-
-    # Trim trailing whitespaces
-    s="${s%%+([[:space:]])}"
-
-    # Print final result
-    printf '%s\n' "$s"
-
-   # local s=$1
-   #
-   # # Turn on the extglob shell option
-   # shopt -s extglob
-   # ## Trim leading whitespaces
-   # s="${s##*( )}"
-   # ## Trim trailing whitespaces
-   # s="${s%%*( )}"
-   # # Turn off the extglob shell option
-   # shopt -u extglob
-   # # Print final result
-   # echo "$s"
-}
-
-# function ___get_current_time ()
-# Returns the current time in a number of seconds (since Jan-1 1970 00:00:00 UTC).
-function ___get_current_time ()
-{
-#   echo $(date +%s)
-   date +%s
-}
-
-# function ___datetime_to_string (date, [format])
-# Formats a given date time with a given datetime format string.
-function ___datetime_to_string ()
-{
-   local dt="$1"
-   local fmt="$2"
-
-   if [ "$fmt" = "" ]; then
-      fmt="$_datetime_format_default"
-   fi
-   # echo $(date -d@$dt "+$fmt")
-   date -d "@$dt" "+$fmt"
-#  echo $(date -d@$dt '+%Y/%m/%d %H:%M:%S')
-}
-
-# function ___cr ()
-function ___cr ()
-{
-   printf '\n'
-}
-
-
-# function ___print (text)
-function ___print ()
-{
-   local text="$1"
-   printf '%b' "$text"
-}
-
-# function ___print_info (text)
-# function ___print_info_bg (text)
-# Prints an information message.
-function ___print_info ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_info_c3}
-   text=${text//$_em2/$_info_c2}
-   text=${text//$_em1/$_info_c1}
-   text=${text//$_em0/$_info_c0}
-   printf '%b' "$_info_c0$_info_bg$text$_ansi_off"
-}
-
-function ___print_info_bg ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_infobg_c3}
-   text=${text//$_em2/$_infobg_c2}
-   text=${text//$_em1/$_infobg_c1}
-   text=${text//$_em0/$_infobg_c0}
-   printf '%b' "$_ansi_bold$_infobg_c0$_infobg_bg$text$_ansi_off"
-}
-
-# function ___print_warning (text)
-# function ___print_warning_bg (text)
-# Prints a warning message.
-function ___print_warning ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_warning_c3}
-   text=${text//$_em2/$_warning_c2}
-   text=${text//$_em1/$_warning_c1}
-   text=${text//$_em0/$_warning_c0}
-   printf '%b' "$_warning_c0$_warning_bg$text$_ansi_off"
-}
-
-function ___print_warning_bg ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_warningbg_c3}
-   text=${text//$_em2/$_warningbg_c2}
-   text=${text//$_em1/$_warningbg_c1}
-   text=${text//$_em0/$_warningbg_c0}
-   printf '%b' "$_warningbg_c0$_warningbg_bg$text$_ansi_off"
-}
-
-# function ___print_error (text)
-# function ___print_error_bg (text)
-# Prints an error message.
-function ___print_error ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_error_c3}
-   text=${text//$_em2/$_error_c2}
-   text=${text//$_em1/$_error_c1}
-   text=${text//$_em0/$_error_c0}
-   printf '%b' "$_error_c0$_error_bg$text$_ansi_off"
-}
-
-function ___print_error_bg ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_errorbg_c3}
-   text=${text//$_em2/$_errorbg_c2}
-   text=${text//$_em1/$_errorbg_c1}
-   text=${text//$_em0/$_errorbg_c0}
-   printf '%b' "$_errorbg_c0$_errorbg_bg$text$_ansi_off"
-}
-
-# function ___print_disabled (text)
-# function ___print_disabled_bg (text)
-# Prints a disabled (or less important) message.
-function ___print_disabled ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_disabled_c3}
-   text=${text//$_em2/$_disabled_c2}
-   text=${text//$_em1/$_disabled_c1}
-   text=${text//$_em0/$_disabled_c0}
-   printf '%b' "$_disabled_c0$_disabled_bg$text$_ansi_off"
-}
-
-function ___print_disabled_bg ()
-{
-   local text="$1"
-
-   text=${text//$_em3/$_disabledbg_c3}
-   text=${text//$_em2/$_disabledbg_c2}
-   text=${text//$_em1/$_disabledbg_c1}
-   text=${text//$_em0/$_disabledbg_c0}
-   printf '%b' "$_disabledbg_c0$_disabledbg_bg$text$_ansi_off"
-}
-
-# function ___print_url (url, [text], [color])
-# Prints an URL.
-function ___print_url ()
-{
-   local url text color1 color2
-   url="$1"
-   text="$2"
-   color1="$3"
-   color2="$_ansi_off"
-
-   if [ "$text" == "" ]; then
-      text="$url"
-   fi
-
-   if [ "$color1" == "" ]; then
-      printf '\e]8;;%s\e\\%s\e]8;;\e\\' "$url" "$text"
-   else
-      printf '%s' "$color1"
-      printf '\e]8;;%s\e\\%s\e]8;;\e\\' "$url" "$text"
-      printf '%s' "$color2"
-   fi
-}
-
-# function _update_screen_columns ()
-# Forces $COLUMNS update. It seems to work but I don't know why.
-function _update_screen_columns ()
-{
-   local x=$COLUMNS
-   sleep 0 # This sleep makes $COLUMNS get its proper value. Why? Dunno.
-}
-
-# function ___print_centered_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
-# Prints a centered screen full width message.
-function ___print_centered_fw ()
-{
-   _update_screen_columns
-   local msg=$1
-   local char_filler=$2
-   local c_bg=$3
-   local c_0=$4
-   local c_1=$5
-   local c_2=$6
-   local c_3=$7
-
-   local none=""
-   msg=${msg//$_em3/$none}
-   msg=${msg//$_em2/$none}
-   msg=${msg//$_em1/$none}
-   msg=${msg//$_em0/$none}
-
-   # Calculate the filler size needed to fill the whole terminal width.
-   local lmsg=${#msg}
-   local count=$(($COLUMNS - $lmsg))
-   if [ $count -lt 1 ]
-      then
-      count=0
-   fi
-   local count2=$(($count / 2))
-   local filler2=$(head -c $count2 < /dev/zero | tr '\0' "$char_filler" )
-
-   # Check if we must add an additional char_filler because $count is an odd number.
-   local filler3=""
-   local count3=$(($count2 * 2))
-   if [ $count3 -ne $count ]; then
-      filler3=$char_filler
-   fi
-
-   # Change bold pattern with ansi colors.
-   msg=$1
-   msg=${msg//$_em3/$c_3}
-   msg=${msg//$_em2/$c_2}
-   msg=${msg//$_em1/$c_1}
-   msg=${msg//$_em0/$c_0}
-
-   # echo -e "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
-   printf '%s' "$c_bg$c_0$filler2$msg$filler2$filler3$_ansi_off"
-}
-
-# function ___print_fw (msg, filler_char, color_background, color_normal_text, color_bold1_text, color_bold2_text, color_bold3_text)
-# Prints a screen full width message.
-function ___print_fw ()
-{
-   _update_screen_columns
-   local msg=$1
-   local char_filler=$2
-   local c_bg=$3
-   local c_0=$4
-   local c_1=$5
-   local c_2=$6
-   local c_3=$7
-
-   local none=""
-   msg=${msg//$_em3/$none}
-   msg=${msg//$_em2/$none}
-   msg=${msg//$_em1/$none}
-   msg=${msg//$_em0/$none}
-
-   # Calculate the filler size needed to fill the whole terminal width.
-   local lmsg=${#msg}
-   local count=$(($COLUMNS - $lmsg))
-   if [ $count -lt 1 ]
-      then
-      count=0
-   fi
-   local filler=$(head -c $count < /dev/zero | tr '\0' "$char_filler" )
-
-   # Change bold pattern with ansi colors.
-   msg=$1
-   msg=${msg//$_em3/$c_3}
-   msg=${msg//$_em2/$c_2}
-   msg=${msg//$_em1/$c_1}
-   msg=${msg//$_em0/$c_0}
-
-   printf '%b' "$c_bg$c_0$msg$filler$_ansi_off"
-}
-
-function ___command_usage ()
-{
-   local command=$1
-   local usage=$2
-   local description=$3
-
-   if [ "$description" != "" ]; then
-      printf '%s - %s\n\n' "$_ansi_bold$command$_ansi_off" "$description$_ansi_off"
-   fi
-   printf '%s%s%s: %s\n\n' "$_ansi_underline" "Usage" "$_ansi_underline_off"   "$_ansi_black$_ansi_bg_white $command $usage $_ansi_off"
-}
-
-# [conio.sh]------------8<------------8<------------8<------------8<------------8<------------8<------------8<------------
+source $IVANTU_SCRIPTS_DIR/conio.sh
 
 # Command categories and their colors
 _AL_CATEGORIES=("shell" "compress" "system" "file" "app" "network")
@@ -504,7 +44,7 @@ _CATEGORY_APP=${_AL_CATEGORIES[4]}
 _CATEGORY_NETWORK=${_AL_CATEGORIES[5]}
 
 # ----------------------------------------------------------------------
-___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<2>$_ilas_build<0>) loading... ] "
+___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loading... ] "
 ___cr
 # ----------------------------------------------------------------------
 
@@ -520,7 +60,28 @@ ___cr
 #    ___print_disabled "<1>bline<0> not found.\n"
 # fi
 
-# Common aliases
+_progress_is_first=true
+function progress_bool ()
+{
+   if [[ "$_progress_is_first" == false ]]; then
+      ___print_info ", "
+   else
+      _progress_is_first=false
+   fi
+   if [[ "$1" -gt 0 ]]; then
+      ___print_info "<1>$2<0>"
+   else
+      ___print_disabled "$2"
+   fi
+}
+function progress_error ()
+{
+   ___print_error "$1"
+   ___print_info ", "
+}
+
+# Common aliases -------------------------------------------------------
+progress_bool 1 "Common"
 
 alias eal="q ~/.bash_aliases"
    eal_description="Edit aliases."
@@ -552,39 +113,6 @@ alias c="clear"
 alias clearhistory="cat /dev/null > ~/.bash_history && history -c"
    clearhistory_description="Delete the shell history from memory and disk."
    clearhistory_category="$_CATEGORY_SHELL"
-
-
-if command -v eza >/dev/null 2>&1; then
-   export LS_COLORS=""
-   alias d="eza --group-directories-first --header --time-style=\"+%Y.%m.%d %H:%M\" --long --icons --bytes"
-      d_description="Directory listing, full information."
-      d_category="$_CATEGORY_SHELL"
-   alias dsz="d --total-size"
-      dsz_description="Directory listing, full information, full sizes (directories)."
-      dsz_category="$_CATEGORY_SHELL"
-   alias dasz="da --total-size"
-      dasz_description="Directory listing, all files, full information, full sizes (directories)."
-      dasz_category="$_CATEGORY_SHELL"
-   alias dg="d --git"
-      dg_description="Directory listing, full information, git status."
-      dg_category="$_CATEGORY_SHELL"
-   ___print_info "Using <1>eza<0> as <1>ls<0>.\n"
-else
-   alias d="ls --group-directories-first -l"
-      d_description="Directory listing, full information."
-      d_category="$_CATEGORY_SHELL"
-   ___print_disabled "<1>eza<0> not found.\n"
-fi
-alias da="d --all"
-   da_description="Directory listing, full information, all files."
-   da_category="$_CATEGORY_SHELL"
-alias dx="d *.exe *.EXE *.bat *.BAT 2>/dev/null"
-   dx_description="Directory listing of Windows executables."
-   dx_category="$_CATEGORY_SHELL"
-alias dz="d *.zip *.rar *.7z *.tgz *.tar 2>/dev/null"
-   dz_description="Directory listing of archives."
-   dz_category="$_CATEGORY_SHELL"
-
 alias l="less"
    l_description="Less."
    l_category="$_CATEGORY_SHELL"
@@ -597,7 +125,6 @@ alias fm="start ."
 alias bk="rm *.bak"
    bk_description="Delete bak files."
    bk_category="$_CATEGORY_SHELL"
-
 alias md=mkdir
    md_description="Create a directory."
    md_category="$_CATEGORY_FILE"
@@ -612,111 +139,9 @@ function _mk ()
    mkdir "$1"
    cd "$1"
 }
-
-# cat ---------------------------------------------------------
-if command -v batcat &>/dev/null ; then
-   alias bat=batcat
-      bat_description="cat enhancement."
-      bat_category="$_CATEGORY_SHELL"
-else
-   ___print_disabled "<1>batcat<0> not found.\n"
-fi
-alias car=cat
-   car_description="cat (correction)."
-   car_category="$_CATEGORY_SHELL"
-alias cay=cat
-   cay_description=$car_description
-   cay_category="$_CATEGORY_SHELL"
-
-# Is 7z installed?
-if command -v 7z &>/dev/null ; then
-   alias fn="realpath"
-      fn_description="Print the full path of a given file/directory."
-      fn_category="$_CATEGORY_FILE"
-   alias 7a="7z a -t7z -mx=9 -mfb=273 -ms=on"
-      _7a_description="Compress using 7z with maximum compression settings."
-      _7a_category="$_CATEGORY_COMPRESS"
-   alias 7av2="7z a -t7z -mx=9 -mfb=273 -ms=on -v2000000000b"
-      _7av2_description="Compress using 7z in 2GB volumes with maximum compression settings."
-      _7av2_category="$_CATEGORY_COMPRESS"
-   alias 7av4="7z a -t7z -mx=9 -mfb=273 -ms=on -v4000000000b"
-      _7av4_description="Compress using 7z in 4GB volumes with maximum compression settings."
-      _7av4_category="$_CATEGORY_COMPRESS"
-   alias 7x="7z x"
-      _7x_description="Extract 7z archive contents."
-      _7x_category="$_CATEGORY_COMPRESS"
-
-   ___print_info "<1>7z<0> aliases added.\n"
-else
-   ___print_disabled "<1>7z<0> not found.\n"
-fi
-
-# Is zip installed?
-if command -v zip &>/dev/null ; then
-   alias za="zip -9 -r"
-      za_description="Compress using zip with maximum compression settings."
-      za_category="$_CATEGORY_COMPRESS"
-   alias zav2="zip -9 -r -s 2g"
-      zav2_description="Compress using zip in 2GB volumes with maximum compression settings."
-      zav2_category="$_CATEGORY_COMPRESS"
-   alias zav4="zip -9 -r -s 4g"
-      zav4_description="Compress using zip in 4GB volumes with maximum compression settings."
-      zav4_category="$_CATEGORY_COMPRESS"
-   alias zx="unzip"
-      zx_description="Extract zip archive contents."
-      zx_category="$_CATEGORY_COMPRESS"
-
-   ___print_info "<1>zip<0> aliases added.\n"
-else
-   ___print_disabled "<1>zip<0> not found.\n"
-fi
-
-# Is rar installed?
-if command -v rar &>/dev/null ; then
-   alias ra="rar a -r -s -m5 -md1g"
-      ra_description="Compress using rar with maximum compression settings."
-      ra_category="$_CATEGORY_COMPRESS"
-   alias rav2="rar a -r -s -m5 -md1g -v2000000000b"
-      rav2_description="Compress using rar in 2GB volumes with maximum compression settings."
-      rav2_category="$_CATEGORY_COMPRESS"
-   alias rav4="rar a -r -s -m5 -md1g -v4000000000b"
-      rav4_description="Compress using rar in 4GB volumes with maximum compression settings."
-      rav4_category="$_CATEGORY_COMPRESS"
-   alias rl="rar l"
-      rl_description="List rar archive contents."
-      rl_category="$_CATEGORY_COMPRESS"
-   alias rx="rar x"
-      rx_description="Extract rar archive contents."
-      rx_category="$_CATEGORY_COMPRESS"
-   alias rt="rar t"
-      rt_description="Check rar archive data integrity."
-      rt_category="$_CATEGORY_COMPRESS"
-
-   ___print_info "<1>rar<0> aliases added.\n"
-else
-   ___print_disabled "<1>rar<0> not found.\n"
-fi
-
-# Is arj installed?
-if command -v arj &>/dev/null ; then
-   alias aa="arj a -r -m4"
-      aa_description="Compress using arj with maximum compression settings."
-      aa_category="$_CATEGORY_COMPRESS"
-   alias al="arj l"
-      al_description="List arj archive contents."
-      al_category="$_CATEGORY_COMPRESS"
-   alias ax="arj x"
-      ax_description="Extract arj archive contents."
-      ax_category="$_CATEGORY_COMPRESS"
-   alias at="arj t"
-      at_description="Check arj archive data integrity."
-      at_category="$_CATEGORY_COMPRESS"
-
-   ___print_info "<1>arj<0> aliases added.\n"
-else
-   ___print_disabled "<1>arj<0> not found.\n"
-fi
-
+alias rmgog="rm unins* support* webcache* && chmn"
+   rmgog_description="Remove useless GOG files."
+   rmgog_category="$_CATEGORY_FILE"
 alias supdate="sudo apt update && apt list --upgradable"
    supdate_description="Check packages to update."
    supdate_category="$_CATEGORY_SYSTEM"
@@ -749,149 +174,30 @@ else
 fi
    mnt_description="Show device mounts."
    mnt_category="$_CATEGORY_SYSTEM"
-
 alias mnts="mount | awk -F' ' '{ printf \"%s\t%s\n\",\$1,\$3; }' | column -t | egrep ^/var/ | sort"
    mnts_description="Show snap mounts."
    mnts_category="$_CATEGORY_SYSTEM"
-
 alias logout="gnome-session-quit --no-prompt"
    logout_description="Logout desktop session (no confirmation!)."
    logout_category="$_CATEGORY_SYSTEM"
-
-# Add an "alert" alias for long running commands.  Use like so:
-#   sleep 10; alert
+# Add an "alert" alias for long running commands. Use like so:
+#   sleep 10; alert "Finished!"
 # and in 10sec an alert will popup into Gnome alerts (calendar button).
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
    alert_description="Add an alert to Gnome alerts (calendar button)."
    alert_category="$_CATEGORY_SHELL"
-
 # Saved from original .bashrc
 alias grep="grep --color=auto"
    grep_description="grep using colors."
    grep_category="$_CATEGORY_FILE"
+# Saved from original .bashrc
 alias egrep="egrep --color=auto"
    egrep_description="egrep using colors."
    egrep_category="$_CATEGORY_FILE"
+# Saved from original .bashrc
 alias fgrep="fgrep --color=auto"
    fgrep_description="fgrep using colors."
    fgrep_category="$_CATEGORY_FILE"
-
-# Apps ----------------------------------------------------------
-if command -v bc &>/dev/null ; then
-   alias calc=___calc
-      calc_description="Calculate value from arithmetic-expression."
-      calc_category="$_CATEGORY_SHELL"
-   alias cal=___calc
-      cal_description="$calc_description"
-      cal_category="$calc_category"
-# calc 'sqrt(144)'
-# calc '2^10'
-# calc 'scale=4; 10/3'
-function ___calc ()
-{
-   if [ $# -lt 1 ]; then
-      ___command_usage "calc" "arithmetic-expression" "$calc_description"
-      ___cr
-   else
-      # echo "$(( $* ))" # integer only
-      echo "k=1024;m=k*1024;g=m*1024;t=g*1024;$*" | bc -l
-   fi
-}
-fi
-
-if command -v cmatrix &>/dev/null ; then
-   alias matrix="gnome-terminal --window-with-profile=Matrix --full-screen -- cmatrix -b"
-         matrix_description="Start full Matrix screensaver."
-         matrix_category="$_CATEGORY_SHELL"
-   # kmatrix - Mind the single quote!
-   alias kmatrix='kill $(pidof cmatrix)'
-         kmatrix_description="Kill Matrix screensaver (if Q does not quit)."
-         kmatrix_category="$_CATEGORY_SHELL"
-   ___print_info "<1>cmatrix<0> aliases added.\n"
-else
-   ___print_disabled "<1>cmatrix<0> not found.\n"
-fi
-
-if command -v xclip-cutfile &>/dev/null ; then
-   alias xc=xclip-copyfile
-      xc_description="Copy file(s) to the clipboard (only to console!)."
-      xc_category="$_CATEGORY_SHELL"
-   alias xx=xclip-cutfile
-      xx_description="Cut file(s) to the clipboard (only to console!)."
-      xx_category="$_CATEGORY_SHELL"
-   alias xv=xclip-pastefile
-      xv_description="Paste file(s) from the clipboard (only from console!)."
-      xv_category="$_CATEGORY_SHELL"
-   ___print_info "<1>xclip<0> aliases added.\n"
-else
-   ___print_disabled "<1>xclip<0> not found.\n"
-fi
-
-if test -f "$HOME/Games/doom/ports/gzdoom/current/gzdoom"; then
-   _gzdoom_dir="$HOME/Games/doom/ports/gzdoom/current"
-   alias doom="$_gzdoom_dir/gzdoom -config $_gzdoom_dir/gzdoom.ini -file"
-      doom_description="Launch GZDoom with \"portable\" settings file."
-      doom_category="$_CATEGORY_APP"
-   alias doomz="doom xs.pk3 bfriend1.pk3 levelinfo.pk3"
-      doomz_description="Launch GZDoom with \"portable\" settings file and XS wad(s)."
-      doomz_category="$_CATEGORY_APP"
-   ___print_info "<1>GZDoom<0> aliases added.\n"
-else
-   ___print_disabled "<1>GZDoom<0> not found.\n"
-fi
-
-if test -f "$HOME/wowsss/wowsss/wowsss.sh"; then
-   alias wow="$HOME/wowsss/start.sh"
-      wow_description="Launch WoWSSS."
-      wow_category="$_CATEGORY_APP"
-   ___print_info "<1>WoWSSS<0> aliases added.\n"
-else
-   ___print_disabled "<1>WoWSSS<0> not found.\n"
-fi
-
-if command -v xclip-cutfile &>/dev/null ; then
-   if test -f "$HOME/.config/ivan/git-token.txt"; then
-      alias cgtk="xclip -sel clip $HOME/.config/ivan/git-token.txt && echo Token copied to the clipboard."
-         cgtk_description="Copies the github security token to the clipboard."
-         cgtk_category="$_CATEGORY_APP"
-      ___print_info "<1>Git token<0> aliases added.\n"
-   else
-      ___print_disabled "<1>Git token<0> file not found.\n"
-   fi
-else
-   ___print_disabled "<1>Git token<0>: <1>xclip<0> not found.\n"
-fi
-
-# Debian --------------------------------------------------------
-function ___debian_aliases ()
-{
-   local os_is_ubuntu=0
-   local os_is_debian=0
-   local osname;
-
-   # Let's check which distro is in use.
-   if type lsb_release >/dev/null 2>&1; then
-      local osname=$(lsb_release -si)
-      case $osname in
-        *"Ubuntu"*) os_is_ubuntu=1;;
-        *"Debian"*) os_is_debian=1;;
-        *"mint"*)   os_is_ubuntu=1;;
-        *) ___print_error "<1>___debian_aliases<0>: Unknown linux version [<1>$osname<0>].\n";;
-      esac
-   fi
-   if [ $os_is_debian -gt 0 ]; then
-      alias poweroff="sudo systemctl poweroff"
-         poweroff_description="Poweroff system (like Ubuntu)."
-         poweroff_category="$_CATEGORY_SYSTEM"
-      alias reboot="sudo systemctl reboot"
-         reboot_description="Reboot system (like Ubuntu)."
-         reboot_category="$_CATEGORY_SYSTEM"
-      ___print_info "<1>Debian power<0> aliases added.\n"
-   fi
-}
-___debian_aliases
-
-# CC ------------------------------------------------------------
 # gnome-session-inhibit --list
 alias powerofff="sudo systemctl poweroff -i"
    powerofff_description="Force poweroff ignoring inhibitors via systemctl."
@@ -906,34 +212,104 @@ function ___poweroffi ()
       sleep 2
    done
 }
+alias sq="sudo nano"
+   sq_description="sudo nano."
+   sq_category="$_CATEGORY_SHELL"
+alias fh="___fh"
+   fh_description="Find in history."
+   fh_category="$_CATEGORY_SHELL"
+function ___fh ()
+{
+   if [ $# -lt 1 ]; then
+      ___command_usage "fh" "text" "$fh_description"
+   else
+      history | grep -F -- "$*"
+   fi
+}
+alias fp="___fp"
+   fp_description="Find pid of a given process name."
+   fp_category="$_CATEGORY_SYSTEM"
+function ___fp ()
+{
+   if [ $# -lt 1 ]; then
+      ___command_usage "fp" "name/fragment" "$fp_description"
+   else
+      pgrep -ia -- "$*"
+   fi
+}
+alias chm=___chm
+   chm_description="Change file permissions recursively."
+   chm_category="$_CATEGORY_FILE"
+alias chmn="chm 644"
+   chmn_description="Change file permissions to 644 recursively."
+   chmn_category="$_CATEGORY_FILE"
+function ___chm ()
+{
+   if [ $# -lt 1 ]; then
+      ___command_usage "chm" "chm value [path=.]" "$chm_description"
+   else
+      local value=$1
+      local path=$2
+      if [ $# -lt 2 ]; then
+         path="."
+      fi
+      find "$path" -type f -exec chmod "$value" -- {} +
+   fi
+}
+alias ff=___ff
+   ff_description="Find files by file name."
+   ff_category="$_CATEGORY_FILE"
+function ___ff ()
+{
+   if [ $# -lt 1 ]; then
+      ___command_usage "ff" "name-pattern [path=.]" "$ff_description"
+   else
+      local pattern=$1
+      local path=$2
+      if [ $# -lt 2 ]; then
+         path="."
+      fi
+      path=$(realpath "$path")
+      if $_BLINE ; then
+         find "$path" -name "${pattern}" 2>/dev/null | bline -m .Trash-1000 $_find_trash_color | bline -m $HOME $_find_home_color
+      else
+         find "$path" -name "${pattern}" 2>/dev/null
+      fi
+   fi
+}
+alias count=___count_files
+   count_description="Count the amount of files and directories recursively in a given path."
+   count_category="$_CATEGORY_FILE"
+function ___count_files ()
+{
+   if [ $# -lt 1 ]; then
+      ___command_usage "count" "path" "$count_description"
+   else
+      local path=$1
+      local d f s
 
-_save_all_script="$IVANTU_SCRIPTS_DIR/cmd-$HOSTNAME-save-all.sh"
-if test -f "$_save_all_script"; then
-   alias saveall="$_save_all_script"
-      saveall_description="Make a backup of all meaningful configurations."
-      saveall_category="$_CATEGORY_SHELL"
-   ___print_info "<1>Backup script<0> found.\n"
-else
-   ___print_disabled "<1>Backup script<0> not found $_quote1$_save_all_script$_quote2.\n"
-fi
+      d=$(find "$path" -type d 2>/dev/null | wc -l)
+      f=$(find "$path" -type f 2>/dev/null | wc -l)
+      # numfmt --grouping $n
+      printf -v s " <1>%'.3d<0> files and <1>%'.3d<0> directories in \"<2>%s<0>\".\n" $f $d $(realpath $path)
+      ___print_info "$s"
+   fi
+}
 
-# INAS ----------------------------------------------------------
-if test -f "/etc/samba/smb.conf"; then
-   alias smbed="sudo nano /etc/samba/smb.conf"
-      smbed_description="Edit samba configuration file."
-      smbed_category="$_CATEGORY_APP"
-   alias smbcheck="sudo systemctl status smbd"
-      smbcheck_description="Show samba service status."
-      smbcheck_category="$_CATEGORY_APP"
-   alias smbrestart="sudo service smbd restart"
-      smbrestart_description="Restart samba service."
-      smbrestart_category="$_CATEGORY_APP"
-   ___print_info "<1>Samba<0> aliases added.\n"
-else
-   ___print_disabled "<1>Samba<0> not found.\n"
-fi
-
-# ---------------------------------------------------------------
+alias extconn="netstat -ano | grep ESTABLISHED | grep -v \":443 \" | grep -v \":80 \" | grep -v \"127.0.0.1:\""
+   extconn_description="List active external connections."
+   extconn_category="$_CATEGORY_NETWORK"
+alias iplookup="___iplookup"
+   iplookup_description="Open a web browser showing information of the given IP address."
+   iplookup_category="$_CATEGORY_NETWORK"
+function ___iplookup ()
+{
+   if [ $# -lt 1 ]; then
+      ___command_usage "iplookup" "ip" "$iplookup_description"
+   else
+      start "https://whatismyipaddress.com/ip/$1"
+   fi
+}
 alias battery=___battery
 #"upower -i $(upower -e | grep battery)"
    battery_description="Show battery status."
@@ -959,22 +335,400 @@ function ___battery ()
    fi
 }
 
+alias desktop-update="xdg-desktop-menu forceupdate"
+   desktop_update_description="Refresh *.desktop files."
+   desktop_update_category="$_CATEGORY_SHELL"
+alias desktop-link=_desktop_link
+   desktop_link_description="Create an absolute symbolic link in the desktop to the specified file."
+   desktop_link_category="$_CATEGORY_FILE"
+function _desktop_link ()
+{
+   if [ $# -lt 2 ]; then
+      ___command_usage "desktop_link" "source-filename destination-link-only-name" "$desktop_link_description"
+   else
+      local source=$1
+      local dest=$2
+      ln -s "$(realpath "$source")" "$HOME/Desktop/$dest"
+   fi
+}
+filename="$HOME/.local/share/icons/Ivantu"
+if test -d "$filename"; then
+   alias icons-update="gtk-update-icon-cache filename"
+      icons_update_description="Refresh Ivantu icons."
+      icons_update_category="$_CATEGORY_SHELL"
+fi
+
+alias pdu=___pdu
+   pdu_description="Progressive disk usage."
+   pdu_category="$_CATEGORY_SYSTEM"
+function ___pdu ()
+{
+   local size0 size1 size mode update magn
+
+   update=$3
+   if [ "$update" == "" ]; then
+      update=2
+   fi
+
+   local path=$1
+   if [ "$path" == "" ]; then
+      ___command_usage "pdu" "path [-m/-b] [seconds update]" "$pdu_description"
+      return
+   fi
+   path=$(realpath "$path")
+
+   mode=$2
+   magn='b'
+   if [ "$mode" == "" ]; then
+      mode="-m"
+      magn='MB'
+   fi
+
+   ___print_info "Progressive disk usage in \"<1>$path<0>\" (<2>$update<0> seconds update):\n"
+   # du "$path" -s "$mode"
+   read size0 _ < <(du "$path" "-s" "$mode" 2> /dev/null)
+
+   while true ; do
+      read size1 _ < <(du "$path" "-s" "$mode" 2> /dev/null)
+      let size=size1-size0
+      printf "\r   %s:  %'d + %'.3d" $magn $size $size0
+      sleep $update
+   done
+}
+
+# eza/ls ---------------------------------------------------------------
+aliasid="eza"
+if command -v eza >/dev/null 2>&1; then
+   export LS_COLORS=""
+   alias d="eza --group-directories-first --header --time-style=\"+%Y.%m.%d %H:%M\" --long --icons --bytes --git"
+      d_description="Directory listing, full information."
+      d_category="$_CATEGORY_SHELL"
+   alias dsz="d --total-size"
+      dsz_description="Directory listing, full information, full sizes (directories)."
+      dsz_category="$_CATEGORY_SHELL"
+   alias dasz="da --total-size"
+      dasz_description="Directory listing, all files, full information, full sizes (directories)."
+      dasz_category="$_CATEGORY_SHELL"
+   progress_bool 1 "$aliasid"
+else
+   alias d="ls --group-directories-first -l"
+      d_description="Directory listing, full information."
+      d_category="$_CATEGORY_SHELL"
+   progress_bool 0 "$aliasid"
+fi
+alias da="d --all"
+   da_description="Directory listing, full information, all files."
+   da_category="$_CATEGORY_SHELL"
+alias dx="d *.exe *.EXE *.bat *.BAT 2>/dev/null"
+   dx_description="Directory listing of Windows executables."
+   dx_category="$_CATEGORY_SHELL"
+alias dz="d *.zip *.rar *.7z *.tgz *.tar 2>/dev/null"
+   dz_description="Directory listing of archives."
+   dz_category="$_CATEGORY_SHELL"
+
+# cat/bat --------------------------------------------------------------
+aliasid="bat"
+if command -v batcat &>/dev/null ; then
+   alias bat=batcat
+      bat_description="cat enhancement."
+      bat_category="$_CATEGORY_SHELL"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+alias car=cat
+   car_description="cat (correction)."
+   car_category="$_CATEGORY_SHELL"
+alias cay=cat
+   cay_description=$car_description
+   cay_category="$_CATEGORY_SHELL"
+
+# 7zip -----------------------------------------------------------------
+aliasid="7zip"
+if command -v 7z &>/dev/null ; then
+   alias fn="realpath"
+      fn_description="Print the full path of a given file/directory."
+      fn_category="$_CATEGORY_FILE"
+   alias 7a="7z a -t7z -mx=9 -mfb=273 -ms=on"
+      _7a_description="Compress using 7z with maximum compression settings."
+      _7a_category="$_CATEGORY_COMPRESS"
+   alias 7av2="7z a -t7z -mx=9 -mfb=273 -ms=on -v2000000000b"
+      _7av2_description="Compress using 7z in 2GB volumes with maximum compression settings."
+      _7av2_category="$_CATEGORY_COMPRESS"
+   alias 7av4="7z a -t7z -mx=9 -mfb=273 -ms=on -v4000000000b"
+      _7av4_description="Compress using 7z in 4GB volumes with maximum compression settings."
+      _7av4_category="$_CATEGORY_COMPRESS"
+   alias 7x="7z x"
+      _7x_description="Extract 7z archive contents."
+      _7x_category="$_CATEGORY_COMPRESS"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# zip ------------------------------------------------------------------
+aliasid="zip"
+if command -v zip &>/dev/null ; then
+   alias za="zip -9 -r"
+      za_description="Compress using zip with maximum compression settings."
+      za_category="$_CATEGORY_COMPRESS"
+   alias zav2="zip -9 -r -s 2g"
+      zav2_description="Compress using zip in 2GB volumes with maximum compression settings."
+      zav2_category="$_CATEGORY_COMPRESS"
+   alias zav4="zip -9 -r -s 4g"
+      zav4_description="Compress using zip in 4GB volumes with maximum compression settings."
+      zav4_category="$_CATEGORY_COMPRESS"
+   alias zx="unzip"
+      zx_description="Extract zip archive contents."
+      zx_category="$_CATEGORY_COMPRESS"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# rar ------------------------------------------------------------------
+aliasid="rar"
+if command -v rar &>/dev/null ; then
+   alias ra="rar a -r -s -m5 -md1g"
+      ra_description="Compress using rar with maximum compression settings."
+      ra_category="$_CATEGORY_COMPRESS"
+   alias rav2="rar a -r -s -m5 -md1g -v2000000000b"
+      rav2_description="Compress using rar in 2GB volumes with maximum compression settings."
+      rav2_category="$_CATEGORY_COMPRESS"
+   alias rav4="rar a -r -s -m5 -md1g -v4000000000b"
+      rav4_description="Compress using rar in 4GB volumes with maximum compression settings."
+      rav4_category="$_CATEGORY_COMPRESS"
+   alias rl="rar l"
+      rl_description="List rar archive contents."
+      rl_category="$_CATEGORY_COMPRESS"
+   alias rx="rar x"
+      rx_description="Extract rar archive contents."
+      rx_category="$_CATEGORY_COMPRESS"
+   alias rt="rar t"
+      rt_description="Check rar archive data integrity."
+      rt_category="$_CATEGORY_COMPRESS"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# arj ------------------------------------------------------------------
+aliasid="arj"
+if command -v arj &>/dev/null ; then
+   alias aa="arj a -r -m4"
+      aa_description="Compress using arj with maximum compression settings."
+      aa_category="$_CATEGORY_COMPRESS"
+   alias al="arj l"
+      al_description="List arj archive contents."
+      al_category="$_CATEGORY_COMPRESS"
+   alias ax="arj x"
+      ax_description="Extract arj archive contents."
+      ax_category="$_CATEGORY_COMPRESS"
+   alias at="arj t"
+      at_description="Check arj archive data integrity."
+      at_category="$_CATEGORY_COMPRESS"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# calc -----------------------------------------------------------------
+if command -v bc &>/dev/null ; then
+   progress_bool 1 "calc-real"
+else
+   progress_bool 1 "calc-int"
+fi
+alias calc=___calc
+   if command -v bc &>/dev/null; then
+      calc_description="Calculate real-value from arithmetic-expression."
+   else
+      calc_description="Calculate integer-value from arithmetic-expression."
+   fi
+   calc_category="$_CATEGORY_SHELL"
+alias cal=___calc
+   cal_description="$calc_description"
+   cal_category="$calc_category"
+# calc 'sqrt(144)'
+# calc '2^10'
+# calc 'scale=4; 10/3'
+function ___calc ()
+{
+   local is_bc
+
+   if command -v bc &>/dev/null; then
+      is_bc=true
+   else
+      is_bc=false
+   fi
+
+   if [[ $is_bc == true ]]; then
+      if [ $# -lt 1 ]; then
+         ___command_usage "calc" "real-arithmetic-expression" "$calc_description"
+      else
+         echo "k=1024;m=k*1024;g=m*1024;t=g*1024;$*" | bc -l
+      fi
+   else
+      if [ $# -lt 1 ]; then
+         ___command_usage "calc" "integer-arithmetic-expression" "$calc_description"
+      else
+         echo "$(( $* ))" # integer only
+      fi
+   fi
+}
+
+# cmatrix --------------------------------------------------------------
+aliasid="cmatrix"
+if command -v cmatrix &>/dev/null ; then
+   alias matrix="gnome-terminal --window-with-profile=Matrix --full-screen -- cmatrix -b"
+         matrix_description="Start full Matrix screensaver."
+         matrix_category="$_CATEGORY_SHELL"
+   # kmatrix - Mind the single quote!
+   alias kmatrix='kill $(pidof cmatrix)'
+         kmatrix_description="Kill Matrix screensaver (if Q does not quit)."
+         kmatrix_category="$_CATEGORY_SHELL"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# xclip ----------------------------------------------------------------
+aliasid="xclip"
+if command -v xclip-cutfile &>/dev/null ; then
+   alias xc=xclip-copyfile
+      xc_description="Copy file(s) to the clipboard (only to console!)."
+      xc_category="$_CATEGORY_SHELL"
+   alias xx=xclip-cutfile
+      xx_description="Cut file(s) to the clipboard (only to console!)."
+      xx_category="$_CATEGORY_SHELL"
+   alias xv=xclip-pastefile
+      xv_description="Paste file(s) from the clipboard (only from console!)."
+      xv_category="$_CATEGORY_SHELL"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# git-token ------------------------------------------------------------
+aliasid="git-token"
+if command -v xclip-cutfile &>/dev/null ; then
+   filename="$HOME/.config/$USER/git-token.txt"
+   if test -f "$filename"; then
+      alias cgtk="xclip -sel clip "$filename" && echo Github token copied to the clipboard."
+         cgtk_description="Copies the github security token to the clipboard."
+         cgtk_category="$_CATEGORY_APP"
+      progress_bool 1 "$aliasid"
+   else
+      progress_bool 0 "$aliasid"
+   fi
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# gzdoom ---------------------------------------------------------------
+aliasid="gzdoom"
+if test -f "$HOME/Games/doom/ports/gzdoom/current/gzdoom"; then
+   filename="$HOME/Games/doom/ports/gzdoom/current"
+   alias doom="$filename/gzdoom -config $filename/gzdoom.ini -file"
+      doom_description="Launch GZDoom with \"portable\" settings file."
+      doom_category="$_CATEGORY_APP"
+   alias doomz="doom xs.pk3 bfriend1.pk3 levelinfo.pk3"
+      doomz_description="Launch GZDoom with \"portable\" settings file and XS wad(s)."
+      doomz_category="$_CATEGORY_APP"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# wowsss ---------------------------------------------------------------
+filename="$HOME/Projects/wowsss/scripts/wowsss/wowsss.sh"
+aliasid="wowsss"
+if test -f "$filename"; then
+   alias wow="$filename"
+      wow_description="Launch WoWSSS."
+      wow_category="$_CATEGORY_APP"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# Debian ---------------------------------------------------------------
+function ___debian_aliases ()
+{
+   local os_is_ubuntu=0
+   local os_is_debian=0
+   local osname;
+
+   # Let's check which distro is in use.
+   if type lsb_release >/dev/null 2>&1; then
+      local osname=$(lsb_release -si)
+      case $osname in
+        *"Ubuntu"*) os_is_ubuntu=1;;
+        *"Debian"*) os_is_debian=1;;
+        *"mint"*)   os_is_ubuntu=1;;
+        *) progress_error "unknown-linux";;
+      esac
+   fi
+   if [ $os_is_debian -gt 0 ]; then
+      progress_bool 1 "debian-poweroff"
+      alias poweroff="sudo systemctl poweroff"
+         poweroff_description="Poweroff system (like Ubuntu)."
+         poweroff_category="$_CATEGORY_SYSTEM"
+      alias reboot="sudo systemctl reboot"
+         reboot_description="Reboot system (like Ubuntu)."
+         reboot_category="$_CATEGORY_SYSTEM"
+   fi
+}
+___debian_aliases
+
+# saveall --------------------------------------------------------------
+filename="$IVANTU_SCRIPTS_DIR/cmd-$HOSTNAME-save-all.sh"
+aliasid="saveall-$HOSTNAME"
+if test -f "$filename"; then
+   alias saveall="$filename"
+      saveall_description="Make a backup of all meaningful configurations."
+      saveall_category="$_CATEGORY_SHELL"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# INAS -----------------------------------------------------------------
+filename="/etc/samba/smb.conf"
+aliasid="samba"
+if test -f "$filename"; then
+   alias smbed="sudo nano $filename"
+      smbed_description="Edit samba configuration file."
+      smbed_category="$_CATEGORY_NETWORK"
+   alias smbcheck="sudo systemctl status smbd"
+      smbcheck_description="Show samba service status."
+      smbcheck_category="$_CATEGORY_NETWORK"
+   alias smbrestart="sudo service smbd restart"
+      smbrestart_description="Restart samba service."
+      smbrestart_category="$_CATEGORY_NETWORK"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# fr -------------------------------------------------------------------
 fr_description="Show memory and disk usage."
 fr_category="$_CATEGORY_SYSTEM"
 if test -d "/shared/videoteca"; then
-      alias fr="echo && free -h && echo && df -h / /shared/videoteca /shared/filter && echo"
-      ___print_info "<1>INAS-fr<0> alias added.\n"
+   alias fr="echo && free -h && echo && df -h / /shared/videoteca /shared/filter && echo"
+   progress_bool 1 "fr-inas"
 else
    if [ $HOSTNAME = "cc" ]; then
       alias fr="echo && free -h && echo && df -h / /mnt/vol-4tb /mnt/vol-10tb && echo"
-      ___print_info "<1>CC-fr<0> alias added.\n"
+      progress_bool 1 "fr-cc"
    else
       alias fr="echo && free -h && echo && df -h / && echo"
-      ___print_info "<1>Base-fr<0> alias added.\n"
+      progress_bool 1 "fr-base"
    fi
 fi
 
-if test -f "/bin/peres"; then # sudo apt install readpe
+# peres ----------------------------------------------------------------
+aliasid="exe-ver"
+if command -v peres &>/dev/null ; then # sudo apt install readpe
 # peres Trilobite64.exe -v 2> /dev/null | awk '{print $3}' | sort -k2
    alias exe-ver="___peres"
       exe_ver_description="Get Windows executable versions."
@@ -988,120 +742,139 @@ if test -f "/bin/peres"; then # sudo apt install readpe
                                                       ___print_error "<1>exe-ver<0>: File $_quote1<1>$file<0>$_quote2 not found.\n"
                                                    fi
                                                 }
-   ___print_info "<1>peres<0> aliases added.\n"
+   progress_bool 1 "$aliasid"
 else
-   ___print_disabled "<1>peres<0> not found.\n"
+   progress_bool 0 "$aliasid"
 fi
 
-
-# CC ------------------------------------------------------------
-function ___cc_aliases ()
-{
-   if [ $HOSTNAME = "cc" ]; then
-      local fname="$HOME/Dropbox/Documents/Pwds/pwds.html"
-
-      alias rmgog="rm unins* support* webcache* && chmn"
-         rmgog_description="Remove useless GOG files."
-         rmgog_category="$_CATEGORY_FILE"
-
-      if test -f "$fname"; then
-         alias pwds="start $fname"
-            pwds_description="Show passwords file."
-            pwds_category="$_CATEGORY_FILE"
-         alias epwds="q $fname"
-            epwds_description="Edit passwords file."
-            epwds_category="$_CATEGORY_FILE"
-      fi
-
-      local fname="$IVANTU_SCRIPTS_DIR/cmd-inas-mount.sh"
-
-      if test -f "$fname"; then
-         alias inas="$fname"
-            inas_description="Un/mount INAS volumes."
-            inas_category="$_CATEGORY_NETWORK"
-         ___print_info "<1>INAS<0> mount alias added.\n"
-      fi
-
-      fname="$IVANTU_SCRIPTS_DIR/cmd-timetask.sh"
-
-      if test -f "$fname"; then
-         alias timetask="$fname"
-            timetask_description="Time a task."
-            timetask_category="$_CATEGORY_SHELL"
-         ___print_info "<1>timetask<0> alias added.\n"
-      fi
-
-      fname="$IVANTU_SCRIPTS_DIR/cmd-apt-safe.sh"
-      if test -f "$fname"; then
-         alias sapt="$fname"
-            sapt_description="Safe apt."
-            sapt_category="$_CATEGORY_SYSTEM"
-         ___print_info "<1>sapt<0> alias added.\n"
-      fi
-
-      fname="$IVANTU_SCRIPTS_DIR/cmd-game-save.sh"
-      if test -f "$fname"; then
-         alias gsave="$fname"
-            gsave_description="Backup selected game savegames."
-            gsave_category="$_CATEGORY_APP"
-         ___print_info "<1>gsave<0> alias added.\n"
-      fi
-
-      fname="$IVANTU_SCRIPTS_DIR/cmd-game-restore.sh"
-      if test -f "$fname"; then
-         alias grestore="$fname"
-            grestore_description="Select and restore savegame."
-            grestore_category="$_CATEGORY_APP"
-         ___print_info "<1>grestore<0> alias added.\n"
-      fi
-
-      fname="$IVANTU_SCRIPTS_DIR/cmd-timeshift-next.sh"
-      if test -f "$fname"; then
-         alias timeshift-next="$fname"
-            timeshift_next_description="Check Timeshift tasks."
-            timeshift_next_category="$_CATEGORY_APP"
-         ___print_info "<1>timeshift-next<0> alias added.\n"
-      fi
-   fi
-}
-___cc_aliases
-
-# Network ------------------------------------------------------
-alias extconn="netstat -ano | grep ESTABLISHED | grep -v \":443 \" | grep -v \":80 \" | grep -v \"127.0.0.1:\""
-   extconn_description="List active external connections."
-   extconn_category="$_CATEGORY_NETWORK"
-alias iplookup="___iplookup"
-   iplookup_description="Open a web browser showing information of the given IP address."
-   iplookup_category="$_CATEGORY_NETWORK"
-function ___iplookup ()
-{
-   if [ $# -lt 1 ]; then
-      ___command_usage "iplookup" "ip" "$iplookup_description"
-      ___cr
+# cc ------------------------------------------------------------
+if [ $HOSTNAME = "cc" ]; then
+   # cc exclusive aliases
+   filename="$HOME/Dropbox/Documents/Pwds/pwds.html"
+   aliasid="cc"
+   if test -f "$filename"; then
+      alias pwds="start $filename"
+         pwds_description="Show passwords file."
+         pwds_category="$_CATEGORY_FILE"
+      alias epwds="q $filename"
+         epwds_description="Edit passwords file."
+         epwds_category="$_CATEGORY_FILE"
+      progress_bool 1 "$aliasid"
    else
-      start "https://whatismyipaddress.com/ip/$1"
+      progress_bool 0 "$aliasid"
    fi
-}
+
+   filename="$IVANTU_SCRIPTS_DIR/cmd-game-save.sh"
+   aliasid="cmd-gsave"
+   if test -f "$filename"; then
+      alias gsave="$fname"
+         gsave_description="Backup selected game savegames."
+         gsave_category="$_CATEGORY_APP"
+      progress_bool 1 "$aliasid"
+   else
+      progress_bool 0 "$aliasid"
+   fi
+
+   filename="$IVANTU_SCRIPTS_DIR/cmd-game-restore.sh"
+   aliasid="cmd-grestore"
+   if test -f "$filename"; then
+      alias grestore="$filename"
+         grestore_description="Select and restore savegame."
+         grestore_category="$_CATEGORY_APP"
+      progress_bool 1 "$aliasid"
+   else
+      progress_bool 0 "$aliasid"
+   fi
+
+   filename="$IVANTU_SCRIPTS_DIR/cmd-timeshift-next.sh"
+   aliasid="cmd-timeshift"
+   if test -f "$filename"; then
+      alias timeshift-next="$filename"
+         timeshift_next_description="Check Timeshift tasks."
+         timeshift_next_category="$_CATEGORY_APP"
+      progress_bool 1 "$aliasid"
+   else
+      progress_bool 0 "$aliasid"
+   fi
+fi # cc
+
+# cmd-scripts ---------------------------------------------------
+filename="$IVANTU_SCRIPTS_DIR/cmd-inas-mount.sh"
+aliasid="cmd-inas"
+if test -f "$filename"; then
+   alias inas="$filename"
+      inas_description="Un/mount INAS volumes."
+      inas_category="$_CATEGORY_NETWORK"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+filename="$IVANTU_SCRIPTS_DIR/cmd-timetask.sh"
+aliasid="cmd-timetask"
+if test -f "$filename"; then
+   alias timetask="$filename"
+      timetask_description="Time a task."
+      timetask_category="$_CATEGORY_SHELL"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+filename="$IVANTU_SCRIPTS_DIR/cmd-apt-safe.sh"
+aliasid="cmd-sapt"
+if test -f "$filename"; then
+   alias sapt="$filename"
+      sapt_description="Safe apt."
+      sapt_category="$_CATEGORY_SYSTEM"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+filename="$IVANTU_SCRIPTS_DIR/cmd-find-text.sh"
+aliasid="cmd-ft"
+if test -f "$filename"; then
+   alias ft="$filename"
+      ft_description="Search for literal string(s) in files recursively."
+      ft_category="$_CATEGORY_FILE"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+# function ___ft_OLD ()
+# {
+#    if [ $# -lt 1 ]; then
+#       ___command_usage "ft" "text [path=.]" "$ft_description"
+#    else
+#       local text=$1
+#       local path=$2
+#       if [ $# -lt 2 ]; then
+#          path="."
+#       fi
+#       path=$(realpath "$path")
+#       if $_BLINE ; then
+#          grep -rni "$text" "$path" | bline -m .Trash-1000 $_find_trash_color | bline -m $HOME $_find_home_color
+#       else
+#          grep -rni "$text" "$path"
+#       fi
+#    fi
+# }
 
 # ---------------------------------------------------------------
-# Big aliases ---------------------------------------------------
-# ---------------------------------------------------------------
-
 # Editors -------------------------------------------------------
+# ---------------------------------------------------------------
 function ___editors_aliases ()
 {
    local editors_name=(  "kate-apt"      "kate-fp"                                                             "geany"          "tilde"          "nano"          )
    local editors_file=(  "/bin/kate"     "/var/lib/flatpak/app/org.kde.kate/current/active/files/bin/kate-bin" "/bin/geany"     "/bin/tilde"     "/bin/nano"     )
    local editors_alias=( "___kate"       "___kate_fp"                                                          "geany"          "tilde"          "nano"          )
    local editors_pref=(  "Preferred"     "Preferred"                                                           "Alternative"    "Console"        "Console"       )
-
    local i n num num2 q_index variable
-
    i=0
    n=${#editors_name[@]}
    q_index=1
-
-   local s="Q-Editors: "
    for (( i=0 ; i<$n ; i++ ));
    do
       if test -f "${editors_file[$i]}"; then
@@ -1109,9 +882,8 @@ function ___editors_aliases ()
             num=""
          else
             num=$q_index
-            s="$s, "
          fi
-         s="$s$_em2"${editors_name[$i]}$_em0"($_em3""q$num$_em0)"
+         progress_bool 1 "q$num:$_em2${editors_name[$i]}"
 
          alias "q$num"="${editors_alias[$i]}"
          variable=q$num"_description"
@@ -1125,7 +897,6 @@ function ___editors_aliases ()
          let q_index++
       fi
    done
-   ___print_info "$s.\n"
 }
 ___editors_aliases
 
@@ -1147,36 +918,10 @@ function ___kate_fp()
    fi
    flatpak run org.kde.kate "$@" > /dev/null &
 }
-alias sq="sudo nano"
-   sq_description="sudo nano."
-   sq_category="$_CATEGORY_SHELL"
 
-alias fh="___fh"
-   fh_description="Find in history."
-   fh_category="$_CATEGORY_SHELL"
-function ___fh ()
-{
-   if [ $# -lt 1 ]; then
-      ___command_usage "fh" "text" "$fh_description"
-      ___cr
-   else
-      history | grep -F -- "$*"
-   fi
-}
-
-alias fp="___fp"
-   fp_description="Find pid of a given process name."
-   fp_category="$_CATEGORY_SYSTEM"
-function ___fp ()
-{
-   if [ $# -lt 1 ]; then
-      ___command_usage "fp" "name/fragment" "$fp_description"
-      ___cr
-   else
-      pgrep -ia -- "$*"
-   fi
-}
-
+# ---------------------------------------------------------------
+# ver -----------------------------------------------------------
+# ---------------------------------------------------------------
 alias ver=___os_version
    ver_description="Show OS version information."
    ver_category="$_CATEGORY_SYSTEM"
@@ -1327,140 +1072,11 @@ function ___os_version ()
    ___print_info "$_indent1<1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>)\n"
    ___cr
 }
+progress_bool 1 "ver"
 
-_script="$IVANTU_SCRIPTS_DIR/cmd-find-text.sh"
-if test -f "$_script"; then
-   alias ft="$_script"
-      ft_description="Search for literal string(s) in files recursively."
-      ft_category="$_CATEGORY_FILE"
-   ___print_info "<1>ft<0> alias added.\n"
-fi
-
-# function ___ft ()
-# {
-#    if [ $# -lt 1 ]; then
-#       ___command_usage "ft" "text [path=.]" "$ft_description"
-#       ___cr
-#    else
-#       local text=$1
-#       local path=$2
-#       if [ $# -lt 2 ]; then
-#          path="."
-#       fi
-#       path=$(realpath "$path")
-#       if $_BLINE ; then
-#          grep -rni "$text" "$path" | bline -m .Trash-1000 $_find_trash_color | bline -m $HOME $_find_home_color
-#       else
-#          grep -rni "$text" "$path"
-#       fi
-#    fi
-# }
-
-alias ff=___ff
-   ff_description="Find files by file name."
-   ff_category="$_CATEGORY_FILE"
-function ___ff ()
-{
-   if [ $# -lt 1 ]; then
-      ___command_usage "ff" "name-pattern [path=.]" "$ff_description"
-      ___cr
-   else
-      local pattern=$1
-      local path=$2
-      if [ $# -lt 2 ]; then
-         path="."
-      fi
-      path=$(realpath "$path")
-      if $_BLINE ; then
-         find "$path" -name "${pattern}" 2>/dev/null | bline -m .Trash-1000 $_find_trash_color | bline -m $HOME $_find_home_color
-      else
-         find "$path" -name "${pattern}" 2>/dev/null
-      fi
-   fi
-}
-
-alias pdu=___pdu
-   pdu_description="Progressive disk usage."
-   pdu_category="$_CATEGORY_SYSTEM"
-function ___pdu ()
-{
-   local size0 size1 size mode update magn
-
-   update=$3
-   if [ "$update" == "" ]; then
-      update=2
-   fi
-
-   local path=$1
-   if [ "$path" == "" ]; then
-      ___command_usage "pdu" "path [-m/-b] [seconds update]" "$pdu_description"
-      ___cr
-      return
-   fi
-   path=$(realpath "$path")
-
-   mode=$2
-   magn='b'
-   if [ "$mode" == "" ]; then
-      mode="-m"
-      magn='MB'
-   fi
-
-   ___print_info "Progressive disk usage in \"<1>$path<0>\" (<2>$update<0> seconds update):\n"
-   # du "$path" -s "$mode"
-   read size0 _ < <(du "$path" "-s" "$mode" 2> /dev/null)
-
-   while true ; do
-      read size1 _ < <(du "$path" "-s" "$mode" 2> /dev/null)
-      let size=size1-size0
-      printf "\r   %s:  %'d + %'.3d" $magn $size $size0
-      sleep $update
-   done
-}
-
-alias count=___count_files
-   count_description="Count the amount of files and directories recursively in a given path."
-   count_category="$_CATEGORY_FILE"
-function ___count_files ()
-{
-   if [ $# -lt 1 ]; then
-      ___command_usage "count" "path" "$count_description"
-      ___cr
-   else
-      local path=$1
-      local d=
-      local f=
-      # if [ $# -eq 0 ]; then
-      #    path="."
-      # fi
-      d=$(find "$path" -type d 2>/dev/null | wc -l)
-      f=$(find "$path" -type f 2>/dev/null | wc -l)
-      # numfmt --grouping $n
-      printf " %'.3d files and %'.3d directories in \"%s\".\n" $f $d $(realpath $path)
-   fi
-}
-
-alias chm=___chm
-   chm_description="Change file permissions recursively."
-   chm_category="$_CATEGORY_FILE"
-alias chmn="chm 644"
-   chmn_description="Change file permissions to 644 recursively."
-   chmn_category="$_CATEGORY_FILE"
-function ___chm ()
-{
-   if [ $# -lt 1 ]; then
-      ___command_usage "chm" "chm value [path=.]" "$chm_description"
-      ___cr
-   else
-      local value=$1
-      local path=$2
-      if [ $# -lt 2 ]; then
-         path="."
-      fi
-      find "$path" -type f -exec chmod "$value" -- {} +
-   fi
-}
-
+# ----------------------------------------------------------------------
+# go -------------------------------------------------------------------
+# ----------------------------------------------------------------------
 alias go=___go_dir
    go_description="cd shortcuts by ID."
    go_category="$_CATEGORY_SHELL"
@@ -1558,34 +1174,15 @@ function ___complete_go ()
    return 0
 }
 complete -F ___complete_go go
+progress_bool 1 "go"
 
-alias desktop-update="xdg-desktop-menu forceupdate"
-   desktop_update_description="Refresh *.desktop files."
-   desktop_update_category="$_CATEGORY_SHELL"
-alias desktop-link=_desktop_link
-   desktop_link_description="Create an absolute symbolic link in the desktop to the specified file."
-   desktop_link_category="$_CATEGORY_FILE"
-function _desktop_link ()
-{
-   if [ $# -lt 2 ]; then
-      ___command_usage "desktop_link" "full-source-file-name destination-link-only-name" "$desktop_link_description"
-      ___cr
-   else
-      local source=$1
-      local dest=$2
-      ln -s "$(realpath "$source")" "$HOME/Desktop/$dest"
-   fi
-}
-if test -d "$HOME/.local/share/icons/Ivantu"; then
-   alias icons-update="gtk-update-icon-cache $HOME/.local/share/icons/Ivantu"
-      icons_update_description="Refresh Ivantu icons."
-      icons_update_category="$_CATEGORY_SHELL"
-fi
-
-alias all=_list_aliases
+# ----------------------------------------------------------------------
+# all ------------------------------------------------------------------
+# ----------------------------------------------------------------------
+alias all=___list_aliases
    all_description="Show a list of aliases."
    all_category="$_CATEGORY_SHELL"
-function _list_aliases ()
+function ___list_aliases ()
 {
    local aliases str show_descr the_category i cmd cr ncmd
 
@@ -1739,7 +1336,6 @@ function ___complete_all ()
    return 0
 }
 
-# Autocompletion in aliases!
 # Google: ubuntu add autocompletion in aliases
 # https://askubuntu.com/questions/652776/how-to-get-tab-to-work-with-arguments-of-aliases-to-autocomplete-as-can-be-don
 # https://unix.stackexchange.com/questions/4219/how-do-i-get-bash-completion-for-command-aliases
@@ -1748,14 +1344,10 @@ function ___complete_all ()
 complete -F ___complete_all all
 # [Verification needed] If you want simplest wordlist, use below instead:
 # complete -W "help verbose version" all
+progress_bool 1 "all"
 
 # ----------------------------------------------------------------------
-___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loaded. ] "
-___cr
-# ----------------------------------------------------------------------
-
-# ----------------------------------------------------------------------
-# Keys
+# Keys -----------------------------------------------------------------
 # ----------------------------------------------------------------------
 # F2 - Adds "clear && d + ENTER" to the current command line.
 function keypress_f2 ()
@@ -1774,6 +1366,7 @@ function keypress_f2 ()
 bind -x '"\C-zf2": keypress_f2'
 # ...and now F2 = Ctrl+z+f+2 + ENTER
 bind '"\eOQ": "\C-zf2\C-m"'
+progress_bool 1 "F2"
 
 # ----------------------------------------------------------------------
 # Appends the last history entry to the current command line.
@@ -1793,6 +1386,7 @@ function keypress_f3 ()
 }
 # F3
 bind -x '"\eOR": keypress_f3'
+progress_bool 1 "F3"
 
 # F1  "\eOP"
 # F2  "\eOQ"
@@ -1812,15 +1406,21 @@ bind -x '"\eOR": keypress_f3'
 # done
 
 # ----------------------------------------------------------------------
+___print_info ".\n"
+___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loaded. ] "
+___cr
+# ----------------------------------------------------------------------
+
+# 2 do:
+# $ sudo hdparm -Tt /dev/sda
+
+# ----------------------------------------------------------------------
 # Change color of command console output.
 # $ command | pretty_random
-# pretty_random ()ç
+# pretty_random ()
 # {
 #     while read -r line; do
 #         printf "\033[38;5;%dm%s\033[0m\n" $(($RANDOM%255)) "$line";
 #     done
 # }
 # ----------------------------------------------------------------------
-
-# 2 do:
-# $ sudo hdparm -Tt /dev/sda
