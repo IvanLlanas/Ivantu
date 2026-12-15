@@ -44,7 +44,7 @@ function report_batteries ()
          capacity=${capacity:-n/a}
          state=${state:-n/a}
 
-         printf -v s " <1>%-36.36s<0> %-9s %-9s %-15.15s %-32s" "$model" "$percentage" "$capacity" "$state" "$index:$(basename "$dev")"
+         printf -v s " <1>%-36.36s<0> %-9s %-9s %-15.15s %-32s" "$model" "$percentage" "$capacity" "$state" "<2>$index<0>:$(basename "$dev")"
          ___print_info "$s\n"
       fi
       let "index++"
