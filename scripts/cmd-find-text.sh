@@ -36,12 +36,12 @@ function show_help ()
    -z, --maxsize BYTES       Maximum file size (default: 1000000)
    -d, --directory DIR       Starting directory (default: .)
    -f, --files MASK          File name mask (default: *)
-   -v, --verbose LEVEL       Progress level: 0, 1 or 2 (default: 0)
    -i, --case-insensitive    Ignore case differences
    -n, --line-numbers        Display line numbers for each occurrence
    -p, --absolute-paths      Display absolute file paths
    -L, --follow-links        Follow symbolic links
    -c, --show-config         Display the current configuration before searching
+   -v, --verbose LEVEL       Progress level: 0, 1 or 2 (default: 0)
    -h, --help                Display this help message
 
 EOF

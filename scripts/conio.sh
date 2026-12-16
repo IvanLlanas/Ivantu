@@ -1,11 +1,14 @@
 # --------------------------------------------------------------------------------
 # conio.sh - Console Input/Output routines
-# Version 2.0 (2026/12/13)
+# Version 2.1 (2026/12/16)
 # --------------------------------------------------------------------------------
+#pragma once
+
 # function ___trim (text)
 # function ___get_current_time ()
 # function ___datetime_to_string (date, [format])
 
+# function ___supports_256_colors ()
 # function ___cr ()
 # function ___print (text)
 # function ___print_info (text)
@@ -22,8 +25,36 @@
 
 # function ___command_usage (command, usage, [description])
 
+# function ___supports_256_colors ()
+# Returns true if the terminal supports 256 colors.
+function ___supports_256_colors ()
+{
+    # 1. Disable colors if stdout is not a terminal or NO_COLOR is set
+    [[ ! -t 1 || -n "${NO_COLOR:-}" ]] && return 1
+
+    # 2. Check COLORTERM (modern terminals set this to truecolor or 24bit)
+    if [[ "${COLORTERM:-}" == "truecolor" || "${COLORTERM:-}" == "24bit" ]]; then
+        return 0
+    fi
+
+    # 3. Query terminfo database via tput
+    if command -v tput >/dev/null 2>&1; then
+        local colors
+        colors=$(tput colors 2>/dev/null || echo 0)
+        [[ "$colors" -ge 256 ]] && return 0
+    fi
+
+    # 4. Fallback to TERM string matching
+    case "${TERM:-}" in
+        *-256color|*-256|xterm-kitty|alacritty|wezterm|foot)
+            return 0
+            ;;
+    esac
+
+    return 1
+}
+
 # --------------------------------------------------------------------------------
-#pragma once
 
 _indent1="   "
 _indent2="$_indent1$_indent1"
@@ -34,6 +65,8 @@ _indent4="$_indent1$_indent3"
 
 _ansi_off=$'\e[0m'
 _ansi_bold=$'\e[1m'
+_ansi_italic=$'\e[3m'
+_ansi_italic_off=$'\e[23m'
 _ansi_underline=$'\e[4m'
 _ansi_underline_off=$'\e[24m'
 
@@ -75,6 +108,33 @@ _ansi_bg_lblue=$'\e[104m'
 _ansi_bg_lmagenta=$'\e[105m'
 _ansi_bg_lcyan=$'\e[106m'
 _ansi_bg_lwhite=$'\e[107m'
+
+# Extended colors, only 256c terminals. I miss these ones.
+if ___supports_256_colors; then
+   _ansi_x_dgray=$'\e[38;2;128;128;128m'
+   _ansi_x_dgrey="$_ansi_x_dgray"
+   _ansi_x_gray=$'\e[38;2;178;178;178m'
+   _ansi_x_grey="$_ansi_x_gray"
+   _ansi_x_orange=$'\e[38;2;255;128;0m'
+
+   _ansi_x_bg_dgray=$'\e[48;2;128;128;0m'
+   _ansi_x_bg_dgrey="$_ansi_x_bg_dgray"
+   _ansi_x_bg_gray=$'\e[48;2;178;178;0m'
+   _ansi_x_bg_grey="$_ansi_x_bg_gray"
+   _ansi_x_bg_orange=$'\e[48;2;255;128;0m'
+else
+   _ansi_x_dgray="$_ansi_white"
+   _ansi_x_dgrey="$_ansi_x_dgray"
+   _ansi_x_gray="$_ansi_white"
+   _ansi_x_grey="$_ansi_x_gray"
+   _ansi_x_orange="$_ansi_red"
+
+   _ansi_x_bg_dgray="$_ansi_bg_white"
+   _ansi_x_bg_dgrey="$_ansi_x_bg_dgray"
+   _ansi_x_bg_gray="$_ansi_bg_white"
+   _ansi_x_bg_grey="$_ansi_x_bg_gray"
+   _ansi_x_bg_orange="$_ansi_bg_red"
+fi
 
 # Emphasis -------------------------------------------------------------
 _em0='<0>'
