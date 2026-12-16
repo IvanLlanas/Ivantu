@@ -8,7 +8,7 @@
 
 _ilas_name='Ivan Llanas Aliases System'
 _ilas_version='3.0'
-_ilas_build=182
+_ilas_build=183
 
 # Environment vars -----------------------------------------------------
 
@@ -308,30 +308,6 @@ function ___iplookup ()
       ___command_usage "iplookup" "ip" "$iplookup_description"
    else
       start "https://whatismyipaddress.com/ip/$1"
-   fi
-}
-alias battery=___battery
-#"upower -i $(upower -e | grep battery)"
-   battery_description="Show battery status."
-   battery_category="$_CATEGORY_SYSTEM"
-function ___battery ()
-{
-   local battery=$(upower -e | grep -m1 battery)
-   if [[ -n $battery ]]; then
-      local battery_info=$(upower -i "$battery")
-
-      echo "$battery_info"
-      echo "$battery_info" | awk '
-      /energy-full:/        { full=$2 " " $3 }
-      /energy-full-design:/ { design=$2 " " $3 }
-      /capacity:/           { capacity=$2 }
-      END {
-         printf "%s - %s - %s / %s\n", strftime("%Y/%m/%d %H:%M:%S"), capacity, full, design
-      }' >> .battery
-      return 0
-   else
-      echo "No battery found."
-      return 1
    fi
 }
 
@@ -827,6 +803,17 @@ if test -f "$filename"; then
    alias sapt="$filename"
       sapt_description="Safe apt."
       sapt_category="$_CATEGORY_SYSTEM"
+   progress_bool 1 "$aliasid"
+else
+   progress_bool 0 "$aliasid"
+fi
+
+filename="$IVANTU_SCRIPTS_DIR/cmd-battery.sh"
+aliasid="cmd-battery"
+if test -f "$filename"; then
+   alias battery="$filename"
+      battery_description="Show batteries status."
+      battery_category="$_CATEGORY_SYSTEM"
    progress_bool 1 "$aliasid"
 else
    progress_bool 0 "$aliasid"
