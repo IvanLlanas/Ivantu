@@ -7,8 +7,8 @@
 # ----------------------------------------------------------------------
 
 _ilas_name='Ivan Llanas Aliases System'
-_ilas_version='3.0'
-_ilas_build=183
+_ilas_version='3.1'
+_ilas_build=184
 
 # Environment vars -----------------------------------------------------
 
@@ -348,7 +348,7 @@ function ___pdu ()
 
    local path=$1
    if [ "$path" == "" ]; then
-      ___command_usage "pdu" "path [-m/-b] [seconds update]" "$pdu_description"
+      ___command_usage "pdu" "path [-m/-b] [update-seconds]" "$pdu_description"
       return
    fi
    path=$(realpath "$path")
@@ -1064,25 +1064,40 @@ progress_bool 1 "ver"
 # ----------------------------------------------------------------------
 # go -------------------------------------------------------------------
 # ----------------------------------------------------------------------
-alias go=___go_dir
-   go_description="cd shortcuts by ID."
-   go_category="$_CATEGORY_SHELL"
-___go_dirs=("gz    :~/doom/ports/gzdoom/current" \
-            "wad   :~/doom/wads" \
-            "docs  :~/Dropbox/Documents" \
-            "save  :~/Dropbox/Apps/Games/00-savegames/Active" \
-            "web   :~/Dropbox/Web" \
-            "vm    :~/VM" \
-            "dw    :~/Downloads" \
-            "shared:~/VM/_shared" \
-            "wow   :~/Projects/wowssses" \
-            "sh    :~/Projects/Ivantu/scripts" \
-            "ivantu:~/Projects/Ivantu" \
-            "ivan  :~/.config/ivan" \
-            "eza   :~/.config/eza" \
-            "val   :~/snap/steam/common/.config/unity3d/IronGate" \
-            "steamapps:~/snap/steam/common/.local/share/Steam/steamapps/common" \
-           )
+___go_dirs=()
+___go_dirs_file="$HOME/.go-dirs"
+# Read and initialize directory shortcuts from ~/.go-dirs. Parameters: None.
+function ___read_go_dirs ()
+{
+   local line id dir
+
+   ___go_dirs=()
+
+   if [ ! -f "$___go_dirs_file" ]; then
+      ___cr
+      ___print_error "<1>go<0>: configuration file $_quote1$___go_dirs_file$_quote2 not found."
+      ___cr
+      return 1
+   fi
+
+   while IFS= read -r line || [ -n "$line" ];
+   do
+      if [ -z "$(___trim "$line")" ]; then
+         continue
+      fi
+
+      if [[ "$line" == *:* ]]; then
+         id=${line%%:*}
+         dir=${line#*:}
+         id=$(___trim "$id")
+         dir=$(___trim "$dir")
+         ___go_dirs+=("$id:$dir")
+      fi
+   done < "$___go_dirs_file"
+
+   return 0
+}
+
 function ___go_dir ()
 {
    local id0 n i s id dir c1 c2
@@ -1097,38 +1112,18 @@ function ___go_dir ()
       for (( i=0 ; i<$n ; i++ ));
       do
          s=${___go_dirs[$i]}
-id=${s%%:*}
-dir=${s#*:}
-id=$(___trim "$id")
-dir=$(___trim "$dir")
-         # IFS=":"
-         #    set $s
-         #    id=$(___trim $1)
-         #    dir=$2
-         # IFS=$_IFS0
-
-         printf "       go "
-         printf '%s' "$c1"
-         printf %-10s $id
-         printf '%s' "$c2"
-         printf "= cd %s\n" "$dir"
-#        printf "       go %-10s= cd %s\n" $id $dir
+         id=${s%%:*}
+         dir=${s#*:}
+         printf "$_indent1""go %-10s= cd %s\n" $id $dir
       done
       echo
    else
       for (( i=0 ; i<$n ; i++ ));
       do
          s=${___go_dirs[$i]}
-id=${s%%:*}
-dir=${s#*:}
-id=$(___trim "$id")
-dir=$(___trim "$dir")
-         # IFS=":"
-         #    set $s
-         #    id=$(___trim $1)
-         #    dir=$2
-         # IFS=$_IFS0
-         if [ "$id" = "$id0" ]; then
+         id=${s%%:*}
+         dir=${s#*:}
+         if [[ "$id" = "$id0"* ]]; then
             cd "${dir/\~/$HOME}"
             return
          fi
@@ -1160,8 +1155,19 @@ function ___complete_go ()
    COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
    return 0
 }
-complete -F ___complete_go go
-progress_bool 1 "go"
+___read_go_dirs
+if [ ${#___go_dirs[@]} -gt 0 ]; then
+   alias go=___go_dir
+      go_description="cd shortcuts by ID."
+      go_category="$_CATEGORY_SHELL"
+   alias ego="q $___go_dirs_file"
+      ego_description="Edit go id-directories file."
+      ego_category="$_CATEGORY_SHELL"
+   complete -F ___complete_go go
+   progress_bool 1 "go:<2>${#___go_dirs[@]}"
+else
+   progress_bool 0 "go"
+fi
 
 # ----------------------------------------------------------------------
 # all ------------------------------------------------------------------
@@ -1394,7 +1400,7 @@ progress_bool 1 "F3"
 
 # ----------------------------------------------------------------------
 ___print_info ".\n"
-___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loaded. ] "
+___print_info_bg " [ Done. ] "
 ___cr
 # ----------------------------------------------------------------------
 

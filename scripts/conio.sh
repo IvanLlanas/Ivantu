@@ -53,6 +53,7 @@ function ___supports_256_colors ()
 
     return 1
 }
+_supports_256_colors=$(___supports_256_colors)
 
 # --------------------------------------------------------------------------------
 
@@ -110,7 +111,7 @@ _ansi_bg_lcyan=$'\e[106m'
 _ansi_bg_lwhite=$'\e[107m'
 
 # Extended colors, only 256c terminals. I miss these ones.
-if ___supports_256_colors; then
+if $_supports_256_colors; then
    _ansi_x_dgray=$'\e[38;2;128;128;128m'
    _ansi_x_dgrey="$_ansi_x_dgray"
    _ansi_x_gray=$'\e[38;2;178;178;178m'
@@ -123,7 +124,6 @@ if ___supports_256_colors; then
    _ansi_x_bg_grey="$_ansi_x_bg_gray"
    _ansi_x_bg_orange=$'\e[48;2;255;128;0m'
 else
-   _ansi_x_dgray="$_ansi_white"
    _ansi_x_dgrey="$_ansi_x_dgray"
    _ansi_x_gray="$_ansi_white"
    _ansi_x_grey="$_ansi_x_gray"
@@ -192,7 +192,11 @@ _errorbg_c3=$_ansi_lgreen
 _errorbg_bg=$_ansi_bg_red
 
 # ___print_disabled colors ---------------------------------------------
-_disabled_c0=$_ansi_lblack
+if $_supports_256_colors; then
+   _disabled_c0=$_ansi_x_dgray
+else
+   _disabled_c0=$_ansi_lblack
+fi
 _disabled_c1=$_ansi_yellow
 _disabled_c2=$_ansi_white
 _disabled_c3=$_ansi_white

@@ -32,6 +32,7 @@ ___cr
 cd
 cpv .bashrc "$dir_dropbox/bashrc"
 cpv .bash_aliases "$dir_dropbox/bash_aliases"
+cpv .go-dirs "$dir_dropbox/go-dirs"
 
 # ----------------------------------------------------------------------
 ___cr
