@@ -8,7 +8,7 @@
 
 _ilas_name='Ivan Llanas Aliases System'
 _ilas_version='3.1'
-_ilas_build=184
+_ilas_build=186
 
 # Environment vars -----------------------------------------------------
 
@@ -20,8 +20,8 @@ shopt -s autocd
 shopt -s cdspell
 
 # Required to find global scripts and theme resources.
-# sudo sed -i 's/export IVANTU_DIR\s\{0,\}=.*/export IVANTU_DIR=\"'"$directory"'\"/' $filename
-export IVANTU_DIR="$HOME/Projects/Ivantu"
+# sudo sed -i 's/export IVANTU_DIR\s\{0,\}=.*/export IVANTU_DIR="/home/ivan/Projects/Ivantu"
+export IVANTU_DIR="/home/ivan/Projects/Ivantu"
 export IVANTU_SCRIPTS_DIR="$IVANTU_DIR/scripts"
 source $IVANTU_SCRIPTS_DIR/conio.sh
 
@@ -44,7 +44,7 @@ _CATEGORY_APP=${_AL_CATEGORIES[4]}
 _CATEGORY_NETWORK=${_AL_CATEGORIES[5]}
 
 # ----------------------------------------------------------------------
-___print_info_bg " [ <1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loading... ] "
+___print_info_bg " [ <1>$_ansi_italic$_ilas_name$_ansi_italic_off<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>) loading... ] "
 ___cr
 # ----------------------------------------------------------------------
 
@@ -570,15 +570,27 @@ fi
 # xclip ----------------------------------------------------------------
 aliasid="xclip"
 if command -v xclip-cutfile &>/dev/null ; then
-   alias xc=xclip-copyfile
-      xc_description="Copy file(s) to the clipboard (only to console!)."
-      xc_category="$_CATEGORY_SHELL"
-   alias xx=xclip-cutfile
-      xx_description="Cut file(s) to the clipboard (only to console!)."
-      xx_category="$_CATEGORY_SHELL"
-   alias xv=xclip-pastefile
-      xv_description="Paste file(s) from the clipboard (only from console!)."
-      xv_category="$_CATEGORY_SHELL"
+   alias xcc="xclip -selection clipboard"
+      xcc_description="Copy file contents to clipboard."
+      xcc_category="$_CATEGORY_SHELL"
+   alias xcf="___xcf"
+      xcf_description="Copy full file name(s) to clipboard."
+      xcf_category="$_CATEGORY_SHELL"
+   alias xcf1="___xcf1"
+      xcf1_description="Copy full file name(s) in a single line to clipboard."
+      xcf1_category="$_CATEGORY_SHELL"
+function ___xcf ()
+{
+   #realpath "$@" | xclip -selection clipboard <-- Not character safe
+   realpath -z -- "$@" | xargs -0 -I{} bash -c 'printf "%q\n" "$1"' _ "{}" | xclip -selection clipboard
+}
+function ___xcf1 ()
+{
+   #realpath "$@" | paste -sd ' ' | xclip -selection clipboard <-- Not character safe
+   local result
+   printf -v result '%q ' "${@/#/}"
+   realpath -z -- "$@" | xargs -0 printf '%q ' | xclip -selection clipboard
+}
    progress_bool 1 "$aliasid"
 else
    progress_bool 0 "$aliasid"
@@ -589,7 +601,7 @@ aliasid="git-token"
 if command -v xclip-cutfile &>/dev/null ; then
    filename="$HOME/.config/$USER/git-token.txt"
    if test -f "$filename"; then
-      alias cgtk="xclip -sel clip "$filename" && echo Github token copied to the clipboard."
+      alias cgtk="xcc '"$filename"' && echo Github token copied to the clipboard."
          cgtk_description="Copies the github security token to the clipboard."
          cgtk_category="$_CATEGORY_APP"
       progress_bool 1 "$aliasid"
@@ -1056,7 +1068,7 @@ function ___os_version ()
    ___cr
    ___print_info_bg " Aliases "
    ___cr
-   ___print_info "$_indent1<1>$_ilas_name<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>)\n"
+   ___print_info "$_indent1<1>$_ansi_italic$_ilas_name$_ansi_italic_off<0> <2>$_ilas_version<0> (<3>$_ilas_build<0>)\n"
    ___cr
 }
 progress_bool 1 "ver"
