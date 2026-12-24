@@ -66,8 +66,6 @@ EOF
 #   1 if an invalid option or argument is found.
 function parse_arguments ()
 {
-   local option_value
-
    while [[ $# -gt 0 ]]; do
       case "$1" in
          -h|--help)
@@ -78,7 +76,7 @@ function parse_arguments ()
          -z|--maxsize)
             if [[ $# -lt 2 ]]; then
                # printf 'Error: Missing value for %s\n' "$1" >&2
-               ___print_error "<1>Error<0>: Missing value for <2>$1<0>\n"
+               ___print_error "<1>Error<0>: Missing value for <2>$1<0>.\n"
                return 1
             fi
             MAX_FILE_SIZE="$2"
@@ -88,7 +86,7 @@ function parse_arguments ()
          -d|--directory)
             if [[ $# -lt 2 ]]; then
                # printf 'Error: Missing value for %s\n' "$1" >&2
-               ___print_error "<1>Error<0>: Missing value for <2>$1<0>\n"
+               ___print_error "<1>Error<0>: Missing value for <2>$1<0>.\n"
                return 1
             fi
             SEARCH_DIR="$2"
@@ -98,7 +96,7 @@ function parse_arguments ()
          -f|--files)
             if [[ $# -lt 2 ]]; then
                # printf 'Error: Missing value for %s\n' "$1" >&2
-               ___print_error "<1>Error<0>: Missing value for <2>$1<0>\n"
+               ___print_error "<1>Error<0>: Missing value for <2>$1<0>.\n"
                return 1
             fi
             FILE_MASK="$2"
@@ -108,7 +106,7 @@ function parse_arguments ()
          -v|--verbose)
             if [[ $# -lt 2 ]]; then
                # printf 'Error: Missing value for %s\n' "$1" >&2
-               ___print_error "<1>Error<0>: Missing value for <2>$1<0>\n"
+               ___print_error "<1>Error<0>: Missing value for <2>$1<0>.\n"
                return 1
             fi
             VERBOSE="$2"

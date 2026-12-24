@@ -5,10 +5,9 @@
 # Internal constants start with '_'.
 # Internal functions start with '___'.
 # ----------------------------------------------------------------------
-
 _ilas_name='Ivan Llanas Aliases System'
 _ilas_version='3.1'
-_ilas_build=186
+_ilas_build=189
 
 # Environment vars -----------------------------------------------------
 
@@ -842,6 +841,24 @@ else
    progress_bool 0 "$aliasid"
 fi
 
+filename="$IVANTU_SCRIPTS_DIR/cmd-webp.sh"
+aliasid="cmd-webp"
+if test -f "$filename"; then
+   if command -v cwebp &>/dev/null ; then
+      alias webpmx="$filename -m mx"
+            webpmx_description="Convert (lossy!) to webp to reduce file size."
+            webpmx_category="$_CATEGORY_FILE"
+      alias webpcv="$filename -m cv"
+            webpcv_description="Convert (lossless) to webp to reduce file size."
+            webpcv_category="$_CATEGORY_FILE"
+      progress_bool 1 "$aliasid"
+   else
+      progress_bool 0 "$aliasid"
+   fi
+else
+   progress_bool 0 "$aliasid"
+fi
+
 # function ___ft_OLD ()
 # {
 #    if [ $# -lt 1 ]; then
@@ -901,21 +918,21 @@ ___editors_aliases
 
 function ___kate()
 {
-   local pid=$(pidof kate)
-   if [ "$pid" == "" ]; then
-      kate
-      sleep 1.0
-   fi
-   kate "$@" > /dev/null &
+   kate --start "default" "$@"
+   gdbus call --session \
+     --dest org.gnome.Shell \
+     --object-path /de/lucaswerkmeister/ActivateWindowByTitle \
+     --method de.lucaswerkmeister.ActivateWindowByTitle.activateBySubstring \
+     ' Kate' >/dev/null
 }
 function ___kate_fp()
 {
-   local pid=$(pidof kate)
-   if [ "$pid" == "" ]; then
-      flatpak run org.kde.kate
-      sleep 1.0
-   fi
-   flatpak run org.kde.kate "$@" > /dev/null &
+   flatpak run org.kde.kate --start "default" "$@"
+   gdbus call --session \
+     --dest org.gnome.Shell \
+     --object-path /de/lucaswerkmeister/ActivateWindowByTitle \
+     --method de.lucaswerkmeister.ActivateWindowByTitle.activateBySubstring \
+     ' Kate' >/dev/null
 }
 
 # ---------------------------------------------------------------

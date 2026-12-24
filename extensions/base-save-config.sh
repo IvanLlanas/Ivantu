@@ -1,5 +1,4 @@
 #!/bin/bash
-
 source "../../scripts/conio.sh"
 
 if [[ $# -ne 1 ]]; then
@@ -8,10 +7,8 @@ if [[ $# -ne 1 ]]; then
 fi
 
 if [[ -f "$1" ]]; then
-   ___print_warning "File <1>$1<0> already exists.\n"
-   ___print_info " Overwrite? (<2>y<0>/<2>N<0>): "
+   ___print_warning "File <1>$1<0> already exists. Overwrite? (<2>y<0>/<2>N<0>): "
    read -r answer
-
    case "$answer" in
        y|Y|yes|YES)
                     ;;
